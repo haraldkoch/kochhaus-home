@@ -30,7 +30,7 @@ spec:
           main:
             image:
               repository: ghcr.io/haraldkoch/rsync
-              tag: 3.5.2@sha256:949cfd20ac4fb1274cf5efe7e2982b32078a803a6f69367696c020d25685c4d0
+              tag: 3.5.2@sha256:a618d225594c4613829e7cb29b1523b2bf79ba54657919993449bb1065a4eab4
             env:
               TZ: America/Toronto
             command:
