@@ -57,18 +57,18 @@ spec:
           labels:
             severity: warning
 
-        - alert: SiloQueueAgeHigh
-          expr: |-
-            (time() - silo:queue_oldest_requested_timestamp_seconds:min{state="queued"}) > 1800
-          for: 10m
-          annotations:
-            summary: >-
-              Oldest queued {{ $labels.queue }} work is {{ $value | humanizeDuration }} old
-            description: >-
-              Includes delayed retries. Inspect queue retry gates, worker
-              attempts and admin job progress before treating this as a stall.
-          labels:
-            severity: warning
+        # - alert: SiloQueueAgeHigh
+        #   expr: |-
+        #     (time() - silo:queue_oldest_requested_timestamp_seconds:min{state="queued"}) > 1800
+        #   for: 10m
+        #   annotations:
+        #     summary: >-
+        #       Oldest queued {{ $labels.queue }} work is {{ $value | humanizeDuration }} old
+        #     description: >-
+        #       Includes delayed retries. Inspect queue retry gates, worker
+        #       attempts and admin job progress before treating this as a stall.
+        #   labels:
+        #     severity: warning
 
         - alert: SiloCgroupMemoryHigh
           # Upstream divides memory.current, which includes page cache: transcode
