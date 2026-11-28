@@ -10,7 +10,7 @@ spec:
       type: string
   steps:
     - name: clone
-      image: ghcr.io/haraldkoch/ubuntu:rolling@sha256:f15d1ba0554411f877c794e0b6ab98aec6346aa079e295b8b8cb57bb3a62f2dc
+      image: ghcr.io/haraldkoch/ubuntu:rolling@sha256:87bb165327e1365b160fe9d01620100c5d8871824efa424d8bd7896df2b49fd2
       script: |
         #!/bin/sh
 
