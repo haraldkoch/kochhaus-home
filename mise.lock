@@ -3,7 +3,7 @@
 lockfile_version = 4
 
 [[tools."github:home-operations/flate"]]
-version = "0.8.0"
+version = "0.8.1"
 backend = "github:home-operations/flate"
 specifiers = ["0.8.0"]
 
