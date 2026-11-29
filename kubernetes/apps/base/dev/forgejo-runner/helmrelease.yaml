@@ -51,7 +51,7 @@ spec:
               - env:
                   - name: DEBIAN_FRONTEND
                     value: noninteractive
-                image: ghcr.io/haraldkoch/forgejo-runner:ubuntu-24.04@sha256:1a0a135ab96ecf2a05ba82ee4481fa5a983a86dad2e8c68d4be96239202a2b89
+                image: ghcr.io/haraldkoch/forgejo-runner:ubuntu-24.04@sha256:1e156732c4dc97e174c2a41c2a4fb17abcfacafc539055cae4cf7193c50769fa
                 imagePullPolicy: IfNotPresent
                 name: main
                 resources:
@@ -101,7 +101,7 @@ spec:
                     value: "1"
                   - name: DOCKER_CERT_PATH
                     value: /certs/client
-                image: ghcr.io/haraldkoch/forgejo-runner:ubuntu-24.04@sha256:1a0a135ab96ecf2a05ba82ee4481fa5a983a86dad2e8c68d4be96239202a2b89
+                image: ghcr.io/haraldkoch/forgejo-runner:ubuntu-24.04@sha256:1e156732c4dc97e174c2a41c2a4fb17abcfacafc539055cae4cf7193c50769fa
                 imagePullPolicy: IfNotPresent
                 name: main
                 resources:
