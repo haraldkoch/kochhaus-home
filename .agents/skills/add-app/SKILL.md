@@ -26,7 +26,7 @@ Ask the user for:
 
 1. App name
 2. Namespace/category, such as `downloads`, `media`, or `self-hosted`
-3. Target cluster or clusters: `main`, `utility`, and/or `test`
+3. Target cluster or clusters: `main`, `network`, and/or `test`
 4. Image repository
 5. Image tag or digest
 6. Primary service port
