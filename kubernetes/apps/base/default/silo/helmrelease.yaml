@@ -274,6 +274,14 @@ spec:
             toPorts:
               - ports:
                   - {port: "8096", protocol: TCP}
+          # Miru session/history monitoring (Jellyfin-compat API + websocket)
+          - fromEndpoints:
+              - matchLabels:
+                  app.kubernetes.io/instance: miru
+                  app.kubernetes.io/name: miru
+            toPorts:
+              - ports:
+                  - {port: "8096", protocol: TCP}
         egress:
           - toControllers:
               - silo

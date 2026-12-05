@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: miru
+spec:
+  components:
+    - ../../../../components/main/volsync
+  dependsOn:
+    - name: volsync
+      namespace: storage
+  interval: 1h
+  path: ./kubernetes/apps/base/default/miru
+  postBuild:
+    substitute:
+      APP: miru
+      VOLSYNC_CAPACITY: 1Gi
+      VOLSYNC_GID: "1000"
+      VOLSYNC_UID: "1000"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  wait: false

@@ -22,6 +22,7 @@ resources:
   # - ./jellyfin.yaml
   - ./karakeep.yaml
   - ./mealie.yaml
+  - ./miru.yaml
   - ./media-browser.yaml
   - ./nextcloud.yaml
   - ./oidctest.yaml

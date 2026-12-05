@@ -1,0 +1,78 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: miru
+  interval: 1h
+  dependsOn: []
+  values:
+    auth:
+      allowLocalLogin: false
+      mode: oidc
+      oidc:
+        enabled: true
+        adminGroups: admins
+        clientId: miru
+        displayName: Authelia
+        issuerUrl: https://auth.${CLUSTER_DOMAIN}
+        redirectUri: https://miru.${CLUSTER_DOMAIN}/api/v1/auth/oidc/callback
+        userGroups: silo-users
+    existingSecret: miru-secret
+    extraEnv:
+      - name: TZ
+        value: America/Toronto
+    httpRoute:
+      enabled: true
+      hostnames:
+        - miru.${CLUSTER_DOMAIN}
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+      rules:
+        - matches:
+            - path:
+                type: PathPrefix
+                value: /
+          # SSE stream updates
+          timeouts:
+            request: 0s
+    # Silo, via its Jellyfin-compatible listener
+    jellyfin:
+      url: http://silo.default.svc.cluster.local:8096
+    metrics:
+      enabled: true
+      grafanaOperator:
+        enabled: true
+        allowCrossNamespaceImport: true
+        instanceSelector:
+          matchLabels:
+            grafana.internal/instance: grafana
+      serviceMonitor:
+        enabled: true
+    persistence:
+      existingClaim: miru
+    plex:
+      url: http://192.168.10.10:32400
+    podSecurityContext:
+      fsGroup: 1000
+      runAsGroup: 1000
+      runAsUser: 1000
+    resources:
+      limits:
+        cpu: null
+        memory: 512Mi
+      requests:
+        cpu: 10m
+    server:
+      trustProxyHeaders: true
+    updateCheck:
+      enabled: false
+    workload:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      kind: Deployment
