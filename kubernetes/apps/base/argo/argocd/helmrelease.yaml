@@ -70,7 +70,7 @@ spec:
     repoServer:
       initContainers:
         - name: download-tools
-          image: mirror.gcr.io/library/alpine:3.24.4
+          image: mirror.gcr.io/library/alpine:3.25.0
           command:
             - sh
             - -c
