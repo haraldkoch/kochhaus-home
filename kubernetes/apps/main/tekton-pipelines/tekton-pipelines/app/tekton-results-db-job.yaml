@@ -3,6 +3,8 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: tekton-results-db-job
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: Enabled
 spec:
   backoffLimit: 4
   template:
