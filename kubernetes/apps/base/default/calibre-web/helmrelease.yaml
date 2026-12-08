@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/bjw-s-labs/calibre-web
-              tag: 0.6.27@sha256:5d08f83d3bb2ca51bcce0ca46c2c2c59aa4bbb6c384317dac7f241e51c976e58
+              tag: 0.6.27@sha256:0c830d1bb279d1701c2f2e78d91e1507572ce989ba2de638ab39dcc5b3f654fa
             env:
               CACHE_DIR: /cache
             probes:
