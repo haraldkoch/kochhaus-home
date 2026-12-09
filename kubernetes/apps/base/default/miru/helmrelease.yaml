@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 1.11.0
+        tag: 2.2.1
       url: oci://ghcr.io/hononeko/charts/miru
   interval: 1h
   dependsOn: []
@@ -44,9 +44,18 @@ spec:
           # SSE stream updates
           timeouts:
             request: 0s
-    # Silo, via its Jellyfin-compatible listener
-    jellyfin:
-      url: http://silo.default.svc.cluster.local:8096
+    mediaServers:
+      pollIntervalSeconds: 20
+      websocketEnabled: true
+      maxServers: 10
+      plexTvBaseUrl: ""
+      servers:
+        - key: PLEX
+          type: plex
+          url: http://192.168.10.10:32400
+        - key: SILO
+          type: silo
+          url: http://silo.default.svc.cluster.local:8080
     metrics:
       enabled: true
       grafanaOperator:
@@ -59,8 +68,6 @@ spec:
         enabled: true
     persistence:
       existingClaim: miru
-    plex:
-      url: http://192.168.10.10:32400
     podSecurityContext:
       fsGroup: 1000
       runAsGroup: 1000
