@@ -32,7 +32,7 @@ spec:
           browser:
             image:
               repository: ghcr.io/browserless/chromium
-              tag: v2.65.1@sha256:0bfd12e9931d65a671617a5cfb32a65e67c707105d3a1edaa361ed82c63fde83
+              tag: v2.65.2@sha256:d422775be0a246a91d0b1474dbcd80c9f296ce38b6a884033ff34499c51a9d43
             env:
               - {name: SCREEN_WIDTH, value: "1920"}
               - {name: SCREEN_HEIGHT, value: "1024"}
