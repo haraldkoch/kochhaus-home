@@ -54,8 +54,8 @@ spec:
           type: plex
           url: http://192.168.10.10:32400
         - key: SILO
-          type: jellyfin
-          url: http://silo.default.svc.cluster.local:8096
+          type: silo
+          url: http://silo.default.svc.cluster.local:8080
     metrics:
       enabled: true
       grafanaOperator:
