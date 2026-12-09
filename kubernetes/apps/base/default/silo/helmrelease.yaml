@@ -281,7 +281,7 @@ spec:
                   app.kubernetes.io/name: miru
             toPorts:
               - ports:
-                  - {port: "8096", protocol: TCP}
+                  - {port: "8080", protocol: TCP}
         egress:
           - toControllers:
               - silo
