@@ -117,7 +117,7 @@ params:
   net.ipv6.conf.bond0.autoconf: "0"          # disable IPv6 autoconfig
   sunrpc.tcp_slot_table_entries: "128"       # 10Gb/s | NFS
   sunrpc.tcp_max_slot_table_entries: "128"   # 10Gb/s | NFS
-  user.max_user_namespaces: "11255"          # User Namespaces
+  user.max_user_namespaces: "11255"          # User Namespaces; default for 4GB RAM
   vm.dirty_background_ratio: "5"             # Start writeback earlier
   vm.dirty_ratio: "20"                       # Cap dirty page buildup
   vm.dirty_expire_centisecs: "3000"          # Expire dirty data after 30s
