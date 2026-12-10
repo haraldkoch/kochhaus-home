@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/haraldkoch/prometheus-dnssec-exporter
-              tag: 0.12.4@sha256:80188b42cd67132b07844453bc057631fdcbb366236f53e78115b25823a190f0
+              tag: 0.12.5@sha256:e0fe7e13975dba425d723fd235cd39b834c49b36121d244800779052779ffb41
             args:
               - --config
               - /config/dnssec-checks
