@@ -30,7 +30,7 @@ spec:
       spec:
         containers:
           - name: runner
-            image: ghcr.io/haraldkoch/actions-runner:2.338.2@sha256:97d885944a48810bb2f535904b7b4b369548501de0beebc53aad48c1d75345cc
+            image: ghcr.io/haraldkoch/actions-runner:2.339.0@sha256:38df4985384f90574051b64804a886f5e131889db67126511d8470e44040e7aa
             command:
               - /home/runner/run.sh
             env:
