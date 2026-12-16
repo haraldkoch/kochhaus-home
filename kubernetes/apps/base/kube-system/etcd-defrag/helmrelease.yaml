@@ -26,7 +26,7 @@ spec:
           main:
             image:
               repository: ghcr.io/haraldkoch/kubectl
-              tag: 1.37.4@sha256:6d469be89286dd7df3297b4eb3a1117960d7ddc5e249b2d2e65970de297bb0dd
+              tag: 1.38.0@sha256:265525f38a6815f7371eca16ecf1372cb9240cc8f52d1ee071d067126b9e731c
             command:
               - /bin/sh
               - -xc
