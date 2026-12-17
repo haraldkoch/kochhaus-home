@@ -16,7 +16,7 @@ spec:
   args:
     - --maxmemory=$(MAX_MEMORY)Mi
     - --cluster_mode=emulated
-    - --dbnum=1
+    - --dbnum=${DRAGONFLY_DBNUM:=1}
     - --dbfilename=
     - --default_lua_flags=allow-undeclared-keys
     - --proactor_threads=2

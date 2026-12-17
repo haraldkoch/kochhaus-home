@@ -24,6 +24,8 @@ spec:
   postBuild:
     substitute:
       APP: forgejo
+      DRAGONFLY_DBNUM: "3"
+      DRAGONFLY_REPLICAS: "3"
       GATUS_SUBDOMAIN: git
       VOLSYNC_UID: "1000"
       VOLSYNC_GID: "1000"

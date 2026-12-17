@@ -24,6 +24,7 @@ spec:
   postBuild:
     substitute:
       APP: authelia
+      DRAGONFLY_REPLICAS: "3"
       GATUS_SUBDOMAIN: auth
   prune: true
   sourceRef:
