@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/esphome
-              tag: 2026.11.3@sha256:a592662237e0c36f4e2060a580a8dea06c9ee7e2d86bb774009010ae0b892b03
+              tag: 2026.12.1@sha256:9bbbfdc2d3e348fe1af4a51be6198bed9ab30ce789e590baae509af66af79a8a
             probes:
               liveness:
                 enabled: false
