@@ -62,7 +62,7 @@ spec:
       data:
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
-        size: 5Gi
+        size: 10Gi
         advancedMounts:
           music-assistant:
             app:
