@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/kpetremann/mqtt-exporter
-              tag: 1.12.1
+              tag: 1.13.1
             env:
               TZ: "America/Toronto"
               # LOG_LEVEL: DEBUG
