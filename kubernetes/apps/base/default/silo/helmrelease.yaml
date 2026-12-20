@@ -37,9 +37,10 @@ spec:
                       - transcode
     controllers:
       silo:
-        labels:
-          egress.home.arpa/custom-egress: "true"
         pod:
+          # Opt out of allow-cluster-egress; must be on the pod, not the controller
+          labels:
+            egress.home.arpa/custom-egress: "true"
           affinity:
             nodeAffinity:
               requiredDuringSchedulingIgnoredDuringExecution:
@@ -115,8 +116,6 @@ spec:
               limits:
                 memory: 12Gi
       transcode:
-        labels:
-          egress.home.arpa/custom-egress: "true"
         type: statefulset
         replicas: 1
         statefulset:
@@ -124,6 +123,8 @@ spec:
           serviceName:
             identifier: transcode
         pod:
+          labels:
+            egress.home.arpa/custom-egress: "true"
           # Below default so the server can evict it when it needs this host
           priorityClassName: silo-transcode
           resourceClaims:
@@ -242,6 +243,9 @@ spec:
               - matchLabels:
                   k8s:io.kubernetes.pod.namespace: network
                   gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
             toPorts:
               - ports:
                   - {port: "8080", protocol: TCP}
@@ -287,7 +291,7 @@ spec:
                   - {port: "8080", protocol: TCP}
         egress:
           - toControllers:
-              - silo
+              - transcode
             toPorts:
               - ports:
                   - {port: "8080", protocol: TCP}
@@ -317,15 +321,12 @@ spec:
               - ports:
                   - {port: "5055", protocol: TCP}
           # Metadata providers, plugin catalog, jellyfin-web source + npm registry
-          - toEntities:
-              - world
+          # Public IP space only, so the LAN stays out of reach
+          - toCIDRSet:
+              - cidrGroupRef: internet
             toPorts:
               - ports:
                   - {port: "443", protocol: TCP}
-        egressDeny:
-          # Keep the LAN out of reach; in-cluster peers above are pod identities
-          - toCIDRSet:
-              - cidrGroupRef: private-networks
       transcode:
         type: cilium
         controller: transcode
