@@ -22,7 +22,6 @@ spec:
     - advertisementType: Service
       service:
         addresses:
-          - ExternalIP
           - LoadBalancerIP
       selector:
         matchExpressions:
