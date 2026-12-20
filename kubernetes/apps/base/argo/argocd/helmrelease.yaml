@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: argocd
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: argocd
+    spec:
+      ref:
+        tag: 10.20.12
+      url: oci://ghcr.io/argoproj/argo-helm/argo-cd
   interval: 1h
   valuesFrom:
     - targetPath: configs.cm.oidc\.config

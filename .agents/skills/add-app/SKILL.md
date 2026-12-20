@@ -13,7 +13,7 @@ This skill scaffolds a new application for this repository's Flux layout.
 - Cluster overlays live in `kubernetes/apps/<cluster>/<namespace>/`
 - Flux app manifests are named `kubernetes/apps/<cluster>/<namespace>/<app>.yaml`
 - The Namespace and alerting rules come from `kubernetes/components/namespace`
-- Every app declares its own per-app `OCIRepository` in `ocirepository.yaml`; `app-template` apps point `spec.chartRef.name` at that per-app repo (named after the app)
+- Every app declares its chart source inline in `helmrelease.yaml` under `spec.chart` (`kind: OCIRepository`, `spec.url`, `spec.ref.tag`); there are no standalone `OCIRepository` resources
 - Secrets use `external-secrets` with the `onepassword` `ClusterSecretStore`
 - Repo YAML uses 2-space indentation (`.editorconfig`); re-indent the 4-space templates below when writing files
 - Order fields per `.agents/instructions/sorting.instructions.md`
@@ -55,7 +55,6 @@ At minimum, create:
 
 - `kustomization.yaml`
 - `helmrelease.yaml`
-- `ocirepository.yaml`
 
 Optionally create:
 
@@ -73,7 +72,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
     - ./helmrelease.yaml
-    - ./ocirepository.yaml
 ```
 
 Add `./externalsecret.yaml` only if secrets are needed. Add other resource files only when required. Keep the resource list alphabetized.
@@ -88,9 +86,12 @@ kind: HelmRelease
 metadata:
     name: <app>
 spec:
-    chartRef:
+    chart:
         kind: OCIRepository
-        name: <app>
+        spec:
+            ref:
+                tag: <app-template-tag>
+            url: oci://ghcr.io/bjw-s-labs/helm/app-template
     interval: 15m
     dependsOn: []
     values:
@@ -131,30 +132,7 @@ spec:
 
 Keep `dependsOn: []` even when empty: components such as `components/postgres` append to it. Adjust the template to match local patterns in the same namespace. Add `route`, `persistence`, `env`, `envFrom`, or extra manifests only when needed.
 
-#### `kubernetes/apps/base/<namespace>/<app>/ocirepository.yaml`
-
-For an `app-template` app, point at the shared chart with a per-app source named after the app:
-
-```yaml
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/source.toolkit.fluxcd.io/ocirepository_v1.json
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-    name: <app>
-spec:
-    interval: 5m
-    layerSelector:
-        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-        operation: copy
-    ref:
-        tag: <app-template-tag>
-    url: oci://ghcr.io/bjw-s-labs/helm/app-template
-```
-
-Copy the current `ref.tag` from a neighbouring app's `ocirepository.yaml`; Renovate bumps it.
-
-For a non-`app-template` chart, set `url` and `ref.tag` to that chart's OCI source instead. `spec.chartRef.name` in the `HelmRelease` must match this `metadata.name`.
+The chart source is inline in `spec.chart`; there is no separate `OCIRepository` resource. Copy the current `spec.chart.spec.ref.tag` from a neighbouring `app-template` app's `helmrelease.yaml`; Renovate bumps it. For a non-`app-template` chart, set `url` and `ref.tag` to that chart's OCI source instead.
 
 #### `kubernetes/apps/base/<namespace>/<app>/externalsecret.yaml`
 
@@ -232,12 +210,11 @@ Verify that:
 1. The base app directory contains the expected files.
 2. Every selected cluster has an overlay app manifest.
 3. Every selected cluster overlay `kustomization.yaml` references the new app.
-4. The app has its own `ocirepository.yaml` (named after the app), it is listed in `kustomization.yaml`, and the HelmRelease's `spec.chartRef.name` matches it.
+4. The HelmRelease declares its chart inline under `spec.chart` (`kind: OCIRepository` with `spec.url` and `spec.ref.tag`).
 5. No plain-text secrets were introduced.
 
 ## Notes
 
-- Every app gets its own `ocirepository.yaml` (named after the app), including `app-template` apps. There is no shared/injected `app-template` `OCIRepository`.
-- Never put the `OCIRepository` inline in `helmrelease.yaml`; it lives in its own `ocirepository.yaml`.
+- Every app declares its chart source inline in `helmrelease.yaml` under `spec.chart`, including `app-template` apps. Do not create a separate `ocirepository.yaml` or use `spec.chartRef`.
 - Prefer minimal scaffolding that matches existing apps in the same namespace.
 - If the workload is not a good fit for `app-template`, stop and ask the user before continuing.

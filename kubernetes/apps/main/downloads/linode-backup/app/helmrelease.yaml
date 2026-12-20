@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: linode-backup
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: linode-backup
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     controllers:

@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: zipline
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: zipline
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     controllers:
@@ -97,7 +100,7 @@ spec:
               readiness: *probe
             securityContext:
               allowPrivilegeEscalation: false
-              capabilities: { drop: ["ALL"] }
+              capabilities: {drop: ["ALL"]}
               readOnlyRootFilesystem: true
     defaultPodOptions:
       securityContext:
@@ -106,7 +109,7 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-        seccompProfile: { type: RuntimeDefault }
+        seccompProfile: {type: RuntimeDefault}
     persistence:
       tmp:
         type: emptyDir

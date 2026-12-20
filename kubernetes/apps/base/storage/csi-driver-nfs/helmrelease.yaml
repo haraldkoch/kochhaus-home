@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: csi-driver-nfs
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: csi-driver-nfs
+    spec:
+      ref:
+        tag: 4.13.6
+      url: oci://ghcr.io/home-operations/charts-mirror/csi-driver-nfs
   interval: 1h
   values:
     controller:

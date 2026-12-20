@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app dyndns
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: dyndns
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     controllers:

@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: kube-prometheus-stack
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: kube-prometheus-stack
+    spec:
+      ref:
+        tag: 96.9.1
+      url: oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
   interval: 1h
   valuesFrom:
     - kind: ConfigMap
