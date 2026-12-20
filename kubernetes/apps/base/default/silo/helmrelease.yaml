@@ -213,12 +213,25 @@ spec:
         hostnames:
           - silo.${CLUSTER_DOMAIN}
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
         rules:
+          # Transcode node API: in-cluster only, never through the gateway
+          - backendRefs: []
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /api/internal
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: gateway.envoyproxy.io
+                  kind: HTTPRouteFilter
+                  name: silo-block-internal
           - backendRefs:
               - identifier: silo
                 port: *port
+      # Jellyfin-compatible API stays LAN-only
       jellyfin:
         hostnames:
           - jellyfin.${CLUSTER_DOMAIN}
@@ -239,16 +252,21 @@ spec:
             toPorts:
               - ports:
                   - {port: "8080", protocol: TCP}
+          # Public web UI/API
           - fromEndpoints:
-              - matchLabels:
-                  k8s:io.kubernetes.pod.namespace: network
-                  gateway.envoyproxy.io/owning-gateway-name: envoy-internal
               - matchLabels:
                   k8s:io.kubernetes.pod.namespace: network
                   gateway.envoyproxy.io/owning-gateway-name: envoy-external
             toPorts:
               - ports:
                   - {port: "8080", protocol: TCP}
+          # LAN-only Jellyfin-compatible API
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+            toPorts:
+              - ports:
                   - {port: "8096", protocol: TCP}
           # Monitoring
           - fromEndpoints:
