@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: forgejo
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: forgejo
+    spec:
+      ref:
+        tag: 17.3.5
+      url: oci://code.forgejo.org/forgejo-helm/forgejo
   interval: 1h
   values:
     gitea:

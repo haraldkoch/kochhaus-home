@@ -6,5 +6,4 @@ resources:
   - ./dashboard
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./prometheus.yaml

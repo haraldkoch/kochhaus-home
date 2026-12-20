@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: dragonfly-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: dragonfly-operator
+    spec:
+      ref:
+        tag: v1.9.0
+      url: oci://ghcr.io/dragonflydb/dragonfly-operator/helm/dragonfly-operator
   interval: 1h
   values:
     grafanaDashboard:

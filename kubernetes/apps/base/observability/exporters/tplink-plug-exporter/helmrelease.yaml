@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: tplink-plug-exporter
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: tplink-plug-exporter
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     controllers:

@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: openweathermap-exporter
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: openweathermap-exporter
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   valuesFrom:
     - targetPath: controllers.openweathermap-exporter.containers.app.env.OWM_API_KEY

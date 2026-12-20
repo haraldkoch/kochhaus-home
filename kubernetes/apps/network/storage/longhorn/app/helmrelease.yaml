@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: longhorn
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: longhorn
+    spec:
+      ref:
+        tag: 1.13.1
+      url: oci://ghcr.io/home-operations/charts-mirror/longhorn
   interval: 1h
   values:
     defaultSettings:

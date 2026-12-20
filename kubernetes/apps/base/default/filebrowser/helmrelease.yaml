@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: filebrowser
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: filebrowser
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     controllers:

@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: tautulli
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: tautulli
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     controllers:

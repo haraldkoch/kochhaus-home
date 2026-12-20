@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: tekton-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: tekton-operator
+    spec:
+      ref:
+        tag: 0.82.2
+      url: oci://ghcr.io/tektoncd/operator/charts/tekton-operator
   interval: 1h
   values:
     installCRDs: true

@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: kromgo
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: kromgo
+    spec:
+      ref:
+        tag: 0.16.4
+      url: oci://ghcr.io/home-operations/charts/kromgo
   interval: 1h
   values:
     config:

@@ -6,5 +6,4 @@ resources:
   - ./clusterrolebinding.yaml
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./podmonitor.yaml

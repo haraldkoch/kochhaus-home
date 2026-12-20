@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: volsync
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: volsync
+    spec:
+      ref:
+        tag: 0.17.0
+      url: oci://ghcr.io/home-operations/charts-mirror/volsync
   interval: 1h
   values:
     manageCRDs: true

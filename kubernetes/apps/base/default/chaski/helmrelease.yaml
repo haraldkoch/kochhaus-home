@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: chaski
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: chaski
+    spec:
+      ref:
+        tag: 0.5.5
+      url: oci://ghcr.io/home-operations/charts/chaski
   interval: 1h
   values:
     replicaCount: 2

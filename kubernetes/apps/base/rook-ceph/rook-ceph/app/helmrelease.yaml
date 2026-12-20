@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: rook-ceph
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: rook-ceph
+    spec:
+      ref:
+        tag: 1.21.5
+      url: oci://ghcr.io/rook/rook-ceph
   interval: 1h
   timeout: 10m
   values:

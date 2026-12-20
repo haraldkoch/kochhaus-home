@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &name democratic-csi
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: democratic-csi
+    spec:
+      ref:
+        tag: 0.15.1
+      url: oci://ghcr.io/democratic-csi/charts/democratic-csi
   interval: 1h
   values:
     controller:

@@ -6,7 +6,6 @@ resources:
   - ./helmrelease.yaml
   - ./httproute.yaml
   - ./networkpolicy.yaml
-  - ./ocirepository.yaml
   - ./secret.sops.yaml
   - ./storageclass-volsync.yaml
   - ./volumesnapshotclass.yaml

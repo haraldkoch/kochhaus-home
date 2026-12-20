@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: &app bind-dns
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: bind-dns
+    spec:
+      ref:
+        tag: 1.24.0
+      url: oci://registry.k8s.io/external-dns/charts/external-dns
   interval: 1h
   values:
     fullnameOverride: *app

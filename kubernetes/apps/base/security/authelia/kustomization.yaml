@@ -6,7 +6,6 @@ resources:
   - ./externalsecret.yaml
   - ./ext-auth-listener.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./referencegrant.yaml
 configMapGenerator:
   - name: authelia-configmap

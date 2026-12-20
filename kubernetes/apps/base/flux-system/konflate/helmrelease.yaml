@@ -5,9 +5,12 @@ kind: HelmRelease
 metadata:
   name: konflate
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: konflate
+    spec:
+      ref:
+        tag: 0.7.3
+      url: oci://ghcr.io/home-operations/charts/konflate
   interval: 1h
   values:
     config:

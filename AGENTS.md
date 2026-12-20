@@ -55,7 +55,7 @@ home-ops/
 | Upgrades   | tuppr                        | Talos and Kubernetes upgrades from `TalosUpgrade`/`KubernetesUpgrade` CRs         |
 | IaC        | tofu-controller (utility)    | Runs the OpenTofu in `terraform/` on k8s                                          |
 | Charts     | app-template (bjw-s)         | Common Helm chart used by most apps                                               |
-| Sources    | OCIRepository                | Flux source for OCI Helm charts (preferred)                                       |
+| Sources    | OCIRepository                | OCI Helm chart sources, declared inline in each HelmRelease's `spec.chart`        |
 | Reviews    | konflate                     | Rendered-diff evidence provider for PR reviews                                    |
 
 ## GitOps Flow
@@ -73,7 +73,7 @@ Flux starts from `kubernetes/apps/<cluster>/` overlays. App manifests live in `k
 - Apps use `HelmRelease` via Flux, rarely raw manifests
 - Clusters are mostly identical except for app selections and sizing
 - **AI instructions**: The reviewer loads trusted-base repository skills. `.agents/instructions/sorting.instructions.md` defines YAML sorting rules (including `app-template`-specific ordering). When editing YAML, follow the sorting instructions. `docs/src/notes/coding-loop.md` documents the coding loop (Dispatch + Courier); read it before changing `kubernetes/apps/base/llm/courier/` or Dispatch configuration.
-- **Namespace component**: `kubernetes/components/namespace/` injects the Namespace resource and alerting rules; each namespace overlay (`kubernetes/apps/<cluster>/<namespace>/kustomization.yaml`) includes it once for all apps it lists. Helm chart sources are per-app: each app declares its own `OCIRepository` in `ocirepository.yaml`.
+- **Namespace component**: `kubernetes/components/namespace/` injects the Namespace resource and alerting rules; each namespace overlay (`kubernetes/apps/<cluster>/<namespace>/kustomization.yaml`) includes it once for all apps it lists. Helm chart sources are per-app: each `HelmRelease` declares its OCI chart inline under `spec.chart` (`kind: OCIRepository`); there are no standalone `OCIRepository` resources.
 - **Namespace replacement**: `kubernetes/components/replacements/ks.yaml` propagates `spec.targetNamespace` into Flux Kustomizations automatically.
 - **New apps**: Follow `.agents/skills/add-app/SKILL.md` for the complete workflow; create manifests in `base/` and an overlay in each requested cluster.
 - **Postgres**: `kubernetes/components/postgres/` is the CloudNativePG component. Its README defines recovery bootstrap and the `components.postgres/cnpg=init` label for net-new databases. Treat changes to CNPG `Cluster` resources or bootstrap labels as data-loss-relevant.
