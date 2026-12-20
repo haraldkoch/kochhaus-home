@@ -319,7 +319,7 @@ spec:
                   app.kubernetes.io/instance: seerr
             toPorts:
               - ports:
-                  - {port: "5055", protocol: TCP}
+                  - {port: "80", protocol: TCP}
           # Metadata providers, plugin catalog, jellyfin-web source + npm registry
           # Public IP space only, so the LAN stays out of reach
           - toCIDRSet:
