@@ -30,6 +30,10 @@ spec:
       anubis:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            # Opt out of allow-cluster-egress (see ciliumnetworkpolicy.yaml)
+            egress.home.arpa/custom-egress: "true"
         containers:
           app:
             image:

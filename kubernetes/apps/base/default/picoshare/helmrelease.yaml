@@ -17,6 +17,10 @@ spec:
       picoshare:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            # Opt out of allow-cluster-egress; must be on the pod, not the controller
+            egress.home.arpa/custom-egress: "true"
         containers:
           app:
             image:
@@ -40,6 +44,18 @@ spec:
                 memory: 64Mi
               limits:
                 memory: 512Mi
+    # Reachable only through Anubis (components/anubis); no egress beyond DNS
+    networkpolicies:
+      picoshare:
+        type: cilium
+        controller: picoshare
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  app.kubernetes.io/instance: picoshare-anubis
+            toPorts:
+              - ports:
+                  - {port: "4001", protocol: TCP}
     service:
       app:
         ipFamilyPolicy: PreferDualStack

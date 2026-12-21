@@ -87,6 +87,9 @@ spec:
           namespace: network
       hostnames:
         - "{{ .Release.Name }}.${CLUSTER_DOMAIN}"
+    podLabels:
+      # Opt out of allow-cluster-egress (see ciliumnetworkpolicy.yaml)
+      egress.home.arpa/custom-egress: "true"
     resources:
       requests:
         cpu: 10m

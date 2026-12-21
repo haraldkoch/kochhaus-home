@@ -16,6 +16,10 @@ spec:
     controllers:
       echo:
         strategy: RollingUpdate
+        pod:
+          labels:
+            # Opt out of allow-cluster-egress; must be on the pod, not the controller
+            egress.home.arpa/custom-egress: "true"
         containers:
           app:
             image:
@@ -54,6 +58,29 @@ spec:
         runAsUser: 65534
         runAsGroup: 65534
         seccompProfile: {type: RuntimeDefault}
+    # Ingress from the public gateway and Prometheus only; no egress beyond DNS
+    networkpolicies:
+      echo:
+        type: cilium
+        controller: echo
+        # Not "echo": the old Flux-managed policy of that name is pruned during rollout
+        forceRename: echo-app
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            toPorts:
+              - ports:
+                  - {port: "80", protocol: TCP}
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: observability
+                  app.kubernetes.io/instance: kube-prometheus-stack
+                  app.kubernetes.io/name: prometheus
+            toPorts:
+              - ports:
+                  - {port: "80", protocol: TCP}
     service:
       app:
         ipFamilyPolicy: PreferDualStack
