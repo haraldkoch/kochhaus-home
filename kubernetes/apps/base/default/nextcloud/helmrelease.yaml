@@ -124,6 +124,10 @@ spec:
     persistence:
       enabled: true
       existingClaim: ${VOLSYNC_CLAIM}
+    # Applies to the app and cronjob pods. Opt out of allow-cluster-egress
+    # (see ciliumnetworkpolicy.yaml)
+    podLabels:
+      egress.home.arpa/custom-egress: "true"
     # this seems to be required for nextcloud initialization which takes a long time
     startupProbe:
       enabled: true
