@@ -342,6 +342,14 @@ spec:
             toPorts:
               - ports:
                   - {port: "80", protocol: TCP}
+          # OIDC (auth.${CLUSTER_DOMAIN} -> envoy-external LB -> gateway pod :10443)
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            toPorts:
+              - ports:
+                  - {port: "10443", protocol: TCP}
           # Metadata providers, plugin catalog, jellyfin-web source + npm registry
           # Public IP space only, so the LAN stays out of reach
           - toCIDRSet:
