@@ -95,3 +95,10 @@ spec:
   secretRef: doug-piranha
   templateRef:
     name: shared-settings
+  webhook:
+    enabled: true
+    authentication:
+      enabled: true
+      secretRef:
+        name: renovate-webhook-secret
+        key: github_auth_token
