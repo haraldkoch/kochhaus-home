@@ -27,6 +27,11 @@ through a gateway. Envoy normalizes paths before matching, so `//api/internal`,
 `/api/%69nternal`, `/api/./internal` and the like are blocked too. `/api%2Finternal`
 gets a 307 redirect to the decoded path, which is then blocked.
 
+gatus-sidecar builds its probe URL from the route's first path match, which is
+the block rule. Without an override Gatus would probe `/api/internal` and alert
+on the 404. The route's `gatus.home-operations.com/endpoint` annotation sets
+`path: /api/v1/health` to prevent this.
+
 The metrics port (9091) has no route.
 
 ## Ports
