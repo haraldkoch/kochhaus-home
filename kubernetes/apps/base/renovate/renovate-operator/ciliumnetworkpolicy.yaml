@@ -7,7 +7,7 @@ metadata:
 spec:
   endpointSelector:
     matchLabels:
-      app.kubernetes.io/name: renovate
+      app.kubernetes.io/name: renovate-jobs
   egress:
     # Allow DNS
     - toEndpoints:
@@ -29,10 +29,10 @@ spec:
     - toEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: network
-            gateway.envoyproxy.io/owning-gateway-name: internal
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
         - matchLabels:
             io.kubernetes.pod.namespace: network
-            gateway.envoyproxy.io/owning-gateway-name: external
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
 
     # Allow internet access
     - toCIDRSet:
