@@ -47,10 +47,6 @@ spec:
                   secretKeyRef:
                     name: ${APP}-anubis-key-secret
                     key: ED25519_PRIVATE_KEY_HEX
-              # Default X-Real-IP is the cloudflared pod for tunnel traffic, which
-              # alternates between replicas and invalidates the pass cookie. Cloudflare
-              # sets CF-Connecting-IP to the real client; LAN requests omit it (stable "").
-              JWT_RESTRICTION_HEADER: CF-Connecting-IP
               METRICS_BIND: ":9090"
               OG_EXPIRY_TIME: "24h"
               OG_PASSTHROUGH: "true"
