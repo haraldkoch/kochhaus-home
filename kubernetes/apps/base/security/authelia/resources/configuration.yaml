@@ -334,5 +334,12 @@ identity_providers:
           - "offline_access"
         redirect_uris:
           - "https://zipline.${CLUSTER_DOMAIN}/api/auth/oauth/oidc"
+        # Zipline requests offline_access, which needs an authorization-code
+        # response type and the refresh_token grant
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+          - refresh_token
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_post
