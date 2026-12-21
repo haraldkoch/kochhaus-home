@@ -11,22 +11,15 @@ spec:
       app.kubernetes.io/instance: nextcloud
       app.kubernetes.io/name: nextcloud
   ingress:
-    # Public web UI (nginx sidecar :80), plus replies to the self-calls below: with
-    # socket LB limited to the host namespace, a same-node gateway pod's SYN-ACK
-    # carries the LB VIP, misses conntrack and is checked as new ingress on an
-    # ephemeral port (see components/anubis/ciliumnetworkpolicy.yaml). So no port.
+    # Public web UI (nginx sidecar)
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             gateway.envoyproxy.io/owning-gateway-name: envoy-external
-    # Replies from same-node postgres and dragonfly (same reason)
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: dbms
-            cnpg.io/cluster: kochhaus
-        - matchLabels:
-            app: nextcloud-dragonfly-db
-            app.kubernetes.io/name: dragonfly
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
   egress:
     # Also the init-db container
     - toEndpoints:

@@ -32,12 +32,6 @@ spec:
         - ports:
             - port: "9090"
               protocol: TCP
-    # Replies from the backend. With socket LB limited to the host namespace
-    # (bpf-lb-sock-hostns-only), a same-node backend's SYN-ACK arrives with the
-    # Service VIP as source, misses conntrack, and is checked as new ingress.
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/instance: ${APP}
   egress:
     # The protected app (ANUBIS_TARGET); DNS comes from the allow-dns-egress CCNP
     - toEndpoints:

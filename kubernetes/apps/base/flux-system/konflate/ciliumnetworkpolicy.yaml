@@ -32,13 +32,6 @@ spec:
         - ports:
             - port: "8081"
               protocol: TCP
-    # Replies from a same-node CoreDNS arrive with the kube-dns VIP and miss
-    # conntrack (see components/anubis/ciliumnetworkpolicy.yaml). On main the DNS
-    # proxy answers instead, but the other clusters have no allow-dns-egress.
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s-app: kube-dns
   egress:
     - toEndpoints:
         - matchLabels:
