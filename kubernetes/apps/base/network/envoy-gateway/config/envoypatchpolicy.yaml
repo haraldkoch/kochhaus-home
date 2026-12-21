@@ -6,8 +6,13 @@
 # envoy.yaml remains as a fallback if these patches stop applying.
 #
 # Patches are keyed to Envoy Gateway's generated resource names
-# (<namespace>/<gateway>/<listener>); check them after Envoy Gateway upgrades:
-#   kubectl get envoypatchpolicy -n network  (PROGRAMMED/ACCEPTED status)
+# (<namespace>/<gateway>/<listener>); check them after Envoy Gateway upgrades. The
+# policy status is no help: v1.10 writes none when a patch applies, and none when its
+# target route configuration is missing. Check the result instead: echo.kochhaus.dev
+# over the tunnel should show x-real-ip equal to the client, or on a gateway pod's
+# admin port (19000):
+#   curl -s 'localhost:19000/config_dump?resource=dynamic_route_configs' \
+#     | jq '.configs[].route_config | select(.name=="network/envoy-external/https") | .request_headers_to_add'
 #
 # yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/gateway.envoyproxy.io/envoypatchpolicy_v1alpha1.json
 apiVersion: gateway.envoyproxy.io/v1alpha1
