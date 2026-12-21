@@ -129,4 +129,7 @@ spec:
           - BPF
     socketLB:
       enabled: true
-      hostNamespaceOnly: true
+      # Translate Service addresses at connect() in pods too, so policy sees backend
+      # identities and same-node replies match conntrack (no ingress "reply" rules).
+      # Talos forwardKubeDNSToHost works in both modes.
+      hostNamespaceOnly: false
