@@ -17,6 +17,8 @@ spec:
       envoyGateway:
         extensionApis:
           enableBackend: true
+          # For config/envoypatchpolicy.yaml (X-Real-Ip after client IP detection)
+          enableEnvoyPatchPolicy: true
         provider:
           type: Kubernetes
           kubernetes:

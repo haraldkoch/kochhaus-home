@@ -1,0 +1,56 @@
+---
+# Set X-Real-Ip to the client found by X-Forwarded-For detection (ClientTrafficPolicy
+# `envoy`, trusted 10.42.0.0/16). Route-configuration headers are applied after that
+# detection, so %DOWNSTREAM_REMOTE_ADDRESS% is the real client even through the
+# Cloudflare tunnel, where the TCP peer is a cloudflared pod. The early header in
+# envoy.yaml remains as a fallback if these patches stop applying.
+#
+# Patches are keyed to Envoy Gateway's generated resource names
+# (<namespace>/<gateway>/<listener>); check them after Envoy Gateway upgrades:
+#   kubectl get envoypatchpolicy -n network  (PROGRAMMED/ACCEPTED status)
+#
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/gateway.envoyproxy.io/envoypatchpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyPatchPolicy
+metadata:
+  name: envoy-external-real-ip
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: envoy-external
+  type: JSONPatch
+  jsonPatches:
+    - type: type.googleapis.com/envoy.config.route.v3.RouteConfiguration
+      name: network/envoy-external/https
+      operation:
+        op: add
+        path: /request_headers_to_add
+        value:
+          - header:
+              key: X-Real-Ip
+              value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+            append_action: OVERWRITE_IF_EXISTS_OR_ADD
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/gateway.envoyproxy.io/envoypatchpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyPatchPolicy
+metadata:
+  name: envoy-internal-real-ip
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: envoy-internal
+  type: JSONPatch
+  jsonPatches:
+    - type: type.googleapis.com/envoy.config.route.v3.RouteConfiguration
+      name: network/envoy-internal/https
+      operation:
+        op: add
+        path: /request_headers_to_add
+        value:
+          - header:
+              key: X-Real-Ip
+              value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+            append_action: OVERWRITE_IF_EXISTS_OR_ADD

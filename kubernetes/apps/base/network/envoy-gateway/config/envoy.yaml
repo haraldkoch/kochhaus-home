@@ -222,6 +222,10 @@ spec:
       trustedCIDRs:
         - 10.42.0.0/16
   headers:
+    # Early headers run before X-Forwarded-For client IP detection, so this is the TCP
+    # peer (a cloudflared pod for tunnel traffic). envoypatchpolicy.yaml overwrites it
+    # with the detected client on envoy-external/-internal; this stays as the fallback
+    # and still replaces any client-supplied value.
     earlyRequestHeaders:
       set:
         - name: X-Real-Ip
