@@ -17,6 +17,10 @@ spec:
       server:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels: &customEgress
+            # Opt out of allow-cluster-egress; must be on the pod, not the controller
+            egress.home.arpa/custom-egress: "true"
         containers:
           app:
             image:
@@ -48,6 +52,8 @@ spec:
                 cpu: 10m
                 memory: 256Mi
       web:
+        pod:
+          labels: *customEgress
         containers:
           app:
             image:
@@ -61,12 +67,66 @@ spec:
         type: statefulset
         statefulset:
           podManagementPolicy: OrderedReady
+        pod:
+          labels: *customEgress
         containers:
           app:
             image:
               repository: mirror.gcr.io/library/mongo
               tag: 6.0.4-focal
             probes: *probes
+    networkpolicies:
+      server:
+        type: cilium
+        controller: server
+        ingress:
+          # API (spotty-api.${CLUSTER_DOMAIN})
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            toPorts:
+              - ports:
+                  - {port: "8080", protocol: TCP}
+          # Replies from a same-node mongodb arrive with the Service VIP, miss
+          # conntrack and are checked as new ingress
+          # (see components/anubis/ciliumnetworkpolicy.yaml)
+          - fromControllers:
+              - mongodb
+        egress:
+          - toControllers:
+              - mongodb
+            toPorts:
+              - ports:
+                  - {port: "27017", protocol: TCP}
+          # Spotify API and accounts, GitHub (release check)
+          - toCIDRSet:
+              - cidrGroupRef: internet
+            toPorts:
+              - ports:
+                  - {port: "443", protocol: TCP}
+      web:
+        type: cilium
+        controller: web
+        # Static frontend: ingress from the public gateway only; no egress beyond DNS
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            toPorts:
+              - ports:
+                  - {port: "3000", protocol: TCP}
+      mongodb:
+        type: cilium
+        controller: mongodb
+        # Database: only the server; no egress beyond DNS
+        ingress:
+          - fromControllers:
+              - server
+            toPorts:
+              - ports:
+                  - {port: "27017", protocol: TCP}
     service:
       server:
         controller: server

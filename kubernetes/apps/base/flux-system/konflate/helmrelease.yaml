@@ -27,6 +27,9 @@ spec:
       existingSecret: konflate
     podAnnotations:
       reloader.stakater.com/auto: "true"
+    podLabels:
+      # Opt out of allow-cluster-egress (see ciliumnetworkpolicy.yaml)
+      egress.home.arpa/custom-egress: "true"
     httpRoute:
       enabled: true
       parentRefs:
