@@ -45,13 +45,16 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
-    # Self-checks against its own URL (cloud.${CLUSTER_DOMAIN} -> envoy-external LB)
+    # Self-checks against its own URL (cloud.${CLUSTER_DOMAIN} -> envoy-external LB):
+    # https on :10443, and http on :10080 (admin overview probes the http redirect)
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: network
             gateway.envoyproxy.io/owning-gateway-name: envoy-external
       toPorts:
         - ports:
+            - port: "10080"
+              protocol: TCP
             - port: "10443"
               protocol: TCP
     # smtp.${CLUSTER_DOMAIN}: smtp-relay LB on the network cluster
