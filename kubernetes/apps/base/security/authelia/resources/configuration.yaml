@@ -60,6 +60,12 @@ webauthn:
 duo_api:
   disable: true
 
+# Authelia accepts one NTP server: jezebel (192.168.10.3); mnemosyne (192.168.10.11) is the alternate
+ntp:
+  address: udp://192.168.10.3:123
+  version: 4
+  max_desync: 3s
+
 access_control:
   default_policy: two_factor
   networks:
