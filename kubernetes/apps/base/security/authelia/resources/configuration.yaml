@@ -1,5 +1,7 @@
 ---
-# Note: Authelia vars should be escaped with $${VAR_NAME} to avoid interpolation by Flux
+# Note: Flux postBuild substitutes cluster variables first; Authelia's template filter
+# (X_AUTHELIA_CONFIG_FILTERS) then fills secrets from the environment with the env function.
+# Keep literal template braces and dollar-brace sequences out of comments: both are evaluated.
 authentication_backend:
   ldap:
     address: ldap://lldap.security.svc.cluster.local:389
@@ -111,7 +113,7 @@ identity_providers:
     clients:
       - client_id: argocd
         client_name: Argo CD
-        client_secret: "$${ARGOCD_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "ARGOCD_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -125,7 +127,7 @@ identity_providers:
         userinfo_signed_response_alg: none
       - client_id: filebrowser
         client_name: File Browser
-        client_secret: "$${FILEBROWSER_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "FILEBROWSER_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -140,7 +142,7 @@ identity_providers:
         userinfo_signed_response_alg: none
       - client_id: forgejo
         client_name: Forgejo
-        client_secret: "$${FORGEJO_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "FORGEJO_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -162,7 +164,7 @@ identity_providers:
         userinfo_signed_response_alg: none
       - client_id: grafana
         client_name: Grafana
-        client_secret: "$${GRAFANA_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "GRAFANA_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -177,7 +179,7 @@ identity_providers:
         userinfo_signed_response_alg: none
       - client_id: harbor
         client_name: Harbor
-        client_secret: "$${HARBOR_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "HARBOR_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -201,7 +203,7 @@ identity_providers:
         token_endpoint_auth_method: client_secret_basic
       - client_id: kyoo
         client_name: Kyoo
-        client_secret: "$${KYOO_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "KYOO_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -215,7 +217,7 @@ identity_providers:
         userinfo_signed_response_alg: none
       - client_id: mealie
         client_name: Mealie
-        client_secret: "$${MEALIE_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "MEALIE_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -237,7 +239,7 @@ identity_providers:
         token_endpoint_auth_method: client_secret_basic
       - client_id: miru
         client_name: Miru
-        client_secret: "$${MIRU_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "MIRU_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -259,7 +261,7 @@ identity_providers:
         token_endpoint_auth_method: client_secret_post
       - client_id: oidctest
         client_name: OIDC Test
-        client_secret: "$${OIDCTEST_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "OIDCTEST_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -274,7 +276,7 @@ identity_providers:
         userinfo_signed_response_alg: none
       - client_id: silo
         client_name: Silo
-        client_secret: "$${SILO_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "SILO_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         lifespan: long_lived_profile
@@ -298,7 +300,7 @@ identity_providers:
         token_endpoint_auth_method: client_secret_post
       - client_id: trek
         client_name: TREK
-        client_secret: "$${TREK_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "TREK_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -320,7 +322,7 @@ identity_providers:
         token_endpoint_auth_method: client_secret_post
       - client_id: zipline
         client_name: Zipline
-        client_secret: "$${ZIPLINE_OAUTH_CLIENT_SECRET_DIGEST}"
+        client_secret: '{{ env "ZIPLINE_OAUTH_CLIENT_SECRET_DIGEST" }}'
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
