@@ -1,0 +1,73 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# Selects both the app pod (component=app) and the cron job pods (component=cronjob).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nextcloud
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: nextcloud
+      app.kubernetes.io/name: nextcloud
+  ingress:
+    # Public web UI (nginx sidecar :80), plus replies to the self-calls below: with
+    # socket LB limited to the host namespace, a same-node gateway pod's SYN-ACK
+    # carries the LB VIP, misses conntrack and is checked as new ingress on an
+    # ephemeral port (see components/anubis/ciliumnetworkpolicy.yaml). So no port.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+    # Replies from same-node postgres and dragonfly (same reason)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: dbms
+            cnpg.io/cluster: kochhaus
+        - matchLabels:
+            app: nextcloud-dragonfly-db
+            app.kubernetes.io/name: dragonfly
+  egress:
+    # Also the init-db container
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: dbms
+            cnpg.io/cluster: kochhaus
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app: nextcloud-dragonfly-db
+            app.kubernetes.io/name: dragonfly
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # Self-checks against its own URL (cloud.${CLUSTER_DOMAIN} -> envoy-external LB)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
+    # smtp.${CLUSTER_DOMAIN}: smtp-relay LB on the network cluster
+    - toCIDR:
+        - 192.168.22.25/32
+        - fdd5:aa8:9535:22::25/128
+      toPorts:
+        - ports:
+            - port: "25"
+              protocol: TCP
+    # App store, updates, push feed, link previews, federation (IPv4 and IPv6)
+    - toCIDRSet:
+        - cidrGroupRef: internet
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

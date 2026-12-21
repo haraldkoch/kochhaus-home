@@ -19,6 +19,10 @@ spec:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            # Opt out of allow-cluster-egress; must be on the pod, not the controller
+            egress.home.arpa/custom-egress: "true"
         initContainers:
           init-db:
             image:
@@ -79,6 +83,86 @@ spec:
           nodeTaintsPolicy: Honor
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: DoNotSchedule
+    networkpolicies:
+      authelia:
+        type: cilium
+        controller: authelia
+        ingress:
+          # Portal (auth.${CLUSTER_DOMAIN} on envoy-external) and ext-auth checks from
+          # SecurityPolicies on every gateway; envoy-auth serves the other clusters
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                matchExpressions:
+                  - key: gateway.envoyproxy.io/owning-gateway-name
+                    operator: In
+                    values:
+                      - envoy-auth
+                      - envoy-external
+                      - envoy-internal
+            toPorts:
+              - ports:
+                  - {port: "80", protocol: TCP}
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: observability
+                  app.kubernetes.io/instance: kube-prometheus-stack
+                  app.kubernetes.io/name: prometheus
+            toPorts:
+              - ports:
+                  - {port: "8080", protocol: TCP}
+          # Replies from same-node lldap, dragonfly and postgres arrive with the Service
+          # VIP, miss conntrack and are checked as new ingress
+          # (see components/anubis/ciliumnetworkpolicy.yaml)
+          - fromEndpoints:
+              - matchLabels:
+                  app.kubernetes.io/instance: lldap
+                  app.kubernetes.io/name: lldap
+              - matchLabels:
+                  app: authelia-dragonfly-db
+                  app.kubernetes.io/name: dragonfly
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: dbms
+                  cnpg.io/cluster: kochhaus
+        egress:
+          # Authentication backend
+          - toEndpoints:
+              - matchLabels:
+                  app.kubernetes.io/instance: lldap
+                  app.kubernetes.io/name: lldap
+            toPorts:
+              - ports:
+                  - {port: "389", protocol: TCP}
+          # Sessions
+          - toEndpoints:
+              - matchLabels:
+                  app: authelia-dragonfly-db
+                  app.kubernetes.io/name: dragonfly
+            toPorts:
+              - ports:
+                  - {port: "6379", protocol: TCP}
+          # Storage; also the init-db container
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: dbms
+                  cnpg.io/cluster: kochhaus
+            toPorts:
+              - ports:
+                  - {port: "5432", protocol: TCP}
+          # Notifier: smtp.${CLUSTER_DOMAIN} is the smtp-relay LB on the network cluster
+          - toCIDR:
+              - 192.168.22.25/32
+              - fdd5:aa8:9535:22::25/128
+            toPorts:
+              - ports:
+                  - {port: "25", protocol: TCP}
+          # Startup clock-skew check against time.cloudflare.com (default). If blocked,
+          # Authelia waits 5s, logs a warning and skips the check
+          - toCIDRSet:
+              - cidrGroupRef: internet
+            toPorts:
+              - ports:
+                  - {port: "123", protocol: UDP}
     service:
       app:
         ipFamilyPolicy: PreferDualStack

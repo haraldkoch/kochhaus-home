@@ -37,3 +37,41 @@ spec:
     # Allow internet access
     - toCIDRSet:
         - cidrGroupRef: internet
+---
+# Policy for the operator (UI on envoy-internal, GitHub webhook on envoy-external)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: renovate-operator
+spec:
+  endpointSelector:
+    matchLabels:
+      app: renovate-operator
+      app.kubernetes.io/name: renovate-operator
+  ingress:
+    # GitHub webhooks
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP
+    # Web UI
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # Replies from the API server via the kubernetes Service VIP when it runs on the
+    # same node (see components/anubis/ciliumnetworkpolicy.yaml)
+    - fromEntities:
+        - kube-apiserver
+  egress:
+    # Manages RenovateJob CRs and the job pods; nothing else (DNS via allow-dns-egress)
+    - toEntities:
+        - kube-apiserver
