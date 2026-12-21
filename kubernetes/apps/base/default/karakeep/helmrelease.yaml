@@ -18,6 +18,10 @@ spec:
         forceRename: karakeep
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels: &customEgress
+            # Opt out of allow-cluster-egress; must be on the pod, not the controller
+            egress.home.arpa/custom-egress: "true"
         initContainers:
           wait-for-meilisearch:
             image:
@@ -71,6 +75,8 @@ spec:
       chrome:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels: *customEgress
         containers:
           app:
             image:
@@ -105,6 +111,7 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
+          labels: *customEgress
           affinity:
             podAffinity:
               requiredDuringSchedulingIgnoredDuringExecution:
@@ -145,6 +152,71 @@ spec:
         runAsGroup: 1000
         runAsNonRoot: true
         runAsUser: 1000
+    networkpolicies:
+      karakeep:
+        type: cilium
+        controller: karakeep
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            toPorts:
+              - ports:
+                  - {port: "3000", protocol: TCP}
+          # Replies from same-node chrome/meilisearch (meilisearch is pinned to this
+          # node) arrive with the Service VIP, miss conntrack and are checked as new
+          # ingress (see components/anubis/ciliumnetworkpolicy.yaml)
+          - fromControllers:
+              - chrome
+              - meilisearch
+        egress:
+          - toControllers:
+              - chrome
+            toPorts:
+              - ports:
+                  - {port: "9222", protocol: TCP}
+          # Also used by the wait-for-meilisearch init container
+          - toControllers:
+              - meilisearch
+            toPorts:
+              - ports:
+                  - {port: "7700", protocol: TCP}
+          # Crawler metadata, banner images, adblock lists; public addresses only
+          - toCIDRSet:
+              - cidrGroupRef: internet
+            toPorts:
+              - ports:
+                  - {port: "80", protocol: TCP}
+                  - {port: "443", protocol: TCP}
+      chrome:
+        type: cilium
+        controller: chrome
+        ingress:
+          # Unauthenticated DevTools protocol: karakeep only
+          - fromControllers:
+              - karakeep
+            toPorts:
+              - ports:
+                  - {port: "9222", protocol: TCP}
+        egress:
+          # Renders bookmarked pages; public addresses only (no LAN/cluster SSRF)
+          - toCIDRSet:
+              - cidrGroupRef: internet
+            toPorts:
+              - ports:
+                  - {port: "80", protocol: TCP}
+                  - {port: "443", protocol: TCP}
+      meilisearch:
+        type: cilium
+        controller: meilisearch
+        # Search index: karakeep only; no egress beyond DNS (analytics disabled)
+        ingress:
+          - fromControllers:
+              - karakeep
+            toPorts:
+              - ports:
+                  - {port: "7700", protocol: TCP}
     service:
       app:
         forceRename: karakeep

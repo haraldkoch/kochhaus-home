@@ -1,0 +1,64 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/cilium.io/ciliumnetworkpolicy_v2.json
+# konflate runs on every cluster, but only main has the shared baseline
+# (allow-dns-egress, allow-cluster-egress, the `internet` CIDR group). This policy
+# therefore carries its own DNS rule and spells out public address space instead
+# of using cidrGroupRef.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: konflate
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: konflate
+      app.kubernetes.io/name: konflate
+  ingress:
+    # Web UI, MCP and GitHub webhooks
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/instance: kube-prometheus-stack
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # Replies from a same-node CoreDNS arrive with the kube-dns VIP and miss
+    # conntrack (see components/anubis/ciliumnetworkpolicy.yaml). On main the DNS
+    # proxy answers instead, but the other clusters have no allow-dns-egress.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # GitHub API/git and OCI chart registries (ghcr.io, quay.io, registry.k8s.io, ...)
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+        - cidr: 2000::/3
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

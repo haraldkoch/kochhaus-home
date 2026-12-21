@@ -16,6 +16,9 @@ spec:
     controllers:
       trek:
         pod:
+          labels:
+            # Opt out of allow-cluster-egress; must be on the pod, not the controller
+            egress.home.arpa/custom-egress: "true"
           hostUsers: false
           securityContext:
             runAsUser: 65532
@@ -74,6 +77,41 @@ spec:
               allowPrivilegeEscalation: false
               seccompProfile: {type: RuntimeDefault}
               capabilities: {drop: ["ALL"]}
+    networkpolicies:
+      trek:
+        type: cilium
+        controller: trek
+        ingress:
+          # Public web UI on :3000, plus replies to the OIDC calls below: with socket
+          # LB limited to the host namespace, a same-node gateway pod's SYN-ACK carries
+          # the LB VIP, misses conntrack and is checked as new ingress on trek's
+          # ephemeral port (see components/anubis/ciliumnetworkpolicy.yaml). So no port.
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+        egress:
+          # OIDC (auth.${CLUSTER_DOMAIN} -> envoy-external LB -> gateway pod :10443)
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            toPorts:
+              - ports:
+                  - {port: "10443", protocol: TCP}
+          # smtp.${CLUSTER_DOMAIN}: smtp-relay LB on the network cluster
+          - toCIDR:
+              - 192.168.22.25/32
+              - fdd5:aa8:9535:22::25/128
+            toPorts:
+              - ports:
+                  - {port: "25", protocol: TCP}
+          # Place search, maps, weather
+          - toCIDRSet:
+              - cidrGroupRef: internet
+            toPorts:
+              - ports:
+                  - {port: "443", protocol: TCP}
     service:
       main:
         ports:
