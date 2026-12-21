@@ -17,6 +17,10 @@ spec:
       whoami:
         replicas: 2
         strategy: RollingUpdate
+        pod:
+          labels:
+            # Opt out of allow-cluster-egress; must be on the pod, not the controller
+            egress.home.arpa/custom-egress: "true"
         containers:
           app:
             image:
@@ -44,6 +48,19 @@ spec:
           nodeTaintsPolicy: Honor
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: DoNotSchedule
+    # Ingress from the public gateway only; no egress beyond DNS
+    networkpolicies:
+      whoami:
+        type: cilium
+        controller: whoami
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            toPorts:
+              - ports:
+                  - {port: "80", protocol: TCP}
     service:
       app:
         ipFamilyPolicy: PreferDualStack

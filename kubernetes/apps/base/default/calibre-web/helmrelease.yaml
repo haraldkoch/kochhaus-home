@@ -17,6 +17,10 @@ spec:
       calibre-web:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          labels:
+            # Opt out of allow-cluster-egress; must be on the pod, not the controller
+            egress.home.arpa/custom-egress: "true"
         containers:
           app:
             image:
@@ -41,6 +45,25 @@ spec:
         runAsGroup: 2000
         fsGroup: 2000
         fsGroupChangePolicy: "OnRootMismatch"
+    networkpolicies:
+      calibre-web:
+        type: cilium
+        controller: calibre-web
+        ingress:
+          # Reachable only through Anubis (components/anubis)
+          - fromEndpoints:
+              - matchLabels:
+                  app.kubernetes.io/instance: calibre-web-anubis
+            toPorts:
+              - ports:
+                  - {port: "8083", protocol: TCP}
+        egress:
+          # Metadata search (Google Books, Amazon, etc.) and cover downloads
+          - toCIDRSet:
+              - cidrGroupRef: internet
+            toPorts:
+              - ports:
+                  - {port: "443", protocol: TCP}
     service:
       app:
         ipFamilyPolicy: PreferDualStack
