@@ -210,6 +210,10 @@ spec:
                 replacement: transcode
     route:
       silo:
+        annotations:
+          # gatus-sidecar probes the first path match, which is the /api/internal block
+          gatus.home-operations.com/endpoint: |
+            path: /api/v1/health
         hostnames:
           - silo.${CLUSTER_DOMAIN}
         parentRefs:
