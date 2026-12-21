@@ -88,6 +88,8 @@ spec:
   metadata:
     labels:
       app.kubernetes.io/name: renovate-jobs
+      # Opt out of allow-cluster-egress; renovate-bot policy applies
+      egress.home.arpa/custom-egress: "true"
   secretRef: doug-piranha
   templateRef:
     name: shared-settings

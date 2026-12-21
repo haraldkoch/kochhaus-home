@@ -1,5 +1,8 @@
 ---
-# Policy for Renovate bot
+# Policy for the Renovate job pods. Enforced because the RenovateJob labels them
+# egress.home.arpa/custom-egress (renovate-jobs/kochhaus.yaml). Destinations are from a
+# Hubble capture of three scheduled runs: DNS (allow-dns-egress), the shared cache, and
+# HTTPS to GitHub, registries and package indexes. No API server or gateway traffic.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -9,34 +12,22 @@ spec:
     matchLabels:
       app.kubernetes.io/name: renovate-jobs
   egress:
-    # Allow DNS
+    # RENOVATE_REDIS_URL
     - toEndpoints:
         - matchLabels:
-            io.kubernetes.pod.namespace: kube-system
-            k8s-app: kube-dns
+            app: renovate-operator-dragonfly-db
+            app.kubernetes.io/name: dragonfly
       toPorts:
         - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
+            - port: "6379"
               protocol: TCP
-
-    # Allow Kubernetes API
-    - toEntities:
-        - kube-apiserver
-
-    # Allow egress to envoy gateways (internal + external)
-    - toEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: network
-            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
-        - matchLabels:
-            io.kubernetes.pod.namespace: network
-            gateway.envoyproxy.io/owning-gateway-name: envoy-external
-
-    # Allow internet access
+    # GitHub, container registries, package indexes, mise tool downloads
     - toCIDRSet:
         - cidrGroupRef: internet
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 ---
 # Policy for the operator (UI on envoy-internal, GitHub webhook on envoy-external)
 apiVersion: cilium.io/v2
