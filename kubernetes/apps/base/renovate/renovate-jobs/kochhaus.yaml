@@ -90,6 +90,8 @@ spec:
       app.kubernetes.io/name: renovate-jobs
       # Opt out of allow-cluster-egress; renovate-bot policy applies
       egress.home.arpa/custom-egress: "true"
+  provider:
+    name: github
   secretRef: doug-piranha
   templateRef:
     name: shared-settings
