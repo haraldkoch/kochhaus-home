@@ -61,6 +61,9 @@ spec:
               tag: 1.20.0@sha256:e4da90a0634c7862f9f4e893026ee8cd91380234fa2125b88b26c6fb9da3d47e
             env:
               API_ENDPOINT: *api_endpoint
+              # `serve` awaits an npm update check before listening; with no internet
+              # egress it times out and can outlast the startup probe
+              NO_UPDATE_CHECK: "1"
             probes: *probes
             securityContext: *securityContext
       mongodb: #mongo still sucks
