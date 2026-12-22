@@ -73,6 +73,9 @@ spec:
             dashboards: grafana
       serviceMonitor:
         enabled: true
+        metricRelabelings:
+          - action: labeldrop
+            regex: (pod)
     persistence:
       existingClaim: miru
     podSecurityContext:
