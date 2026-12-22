@@ -67,9 +67,10 @@ spec:
       grafanaOperator:
         enabled: true
         allowCrossNamespaceImport: true
+        folder: home
         instanceSelector:
           matchLabels:
-            grafana.internal/instance: grafana
+            dashboards: grafana
       serviceMonitor:
         enabled: true
     persistence:
