@@ -92,7 +92,7 @@ Flux starts from `kubernetes/apps/<cluster>/` overlays. App manifests live in `k
     - `task bootstrap:cluster CLUSTER=main` — bootstrap a fresh Talos cluster end to end
     - `task op:push` / `task op:pull` — sync kubeconfig/talosconfig with 1Password
     - `task workstation:brew` — install local workstation tools
-- **Tool management**: `.mise.toml` pins `flate`; run `mise install` to set it up. Other task preconditions identify their required tools.
+- **Tool management**: `.mise.toml` pins `flate`; run `mise install` to set it up. Most other tools are already installed in the environment, either by OS packages or homebrew. Other task preconditions identify their required tools.
 - **Validate locally**: Run `flate` before pushing GitOps changes:
 
     ```bash
