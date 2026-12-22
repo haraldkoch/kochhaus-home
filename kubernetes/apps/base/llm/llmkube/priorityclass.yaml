@@ -1,0 +1,9 @@
+---
+# yaml-language-server: $schema=https://datreeio.github.io/CRDs-catalog/scheduling.k8s.io/priorityclass_v1.json
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: gpu-preemptible
+value: -100
+globalDefault: false
+description: LLM inference that yields its GPU to default-priority game sessions.
