@@ -29,12 +29,15 @@ spec:
     extraEnv:
       - name: TZ
         value: America/Toronto
-      - name: ENABLE_SEERR_INTEGRATION
-        value: "true"
-      - name: ENABLE_TAUTULLI_COMPAT_API
-        value: "true"
-      - name: GUARDRAIL_4K_TRANSCODE_MODE
-        value: enforce
+    guardrails:
+      transcode4k:
+        mode: enforce
+        message: >
+          4K video transcoding is disabled on this server.
+          Please select Direct Play or a 1080p version.
+    integrations:
+      seerr:
+        enabled: true
     httpRoute:
       enabled: true
       hostnames:
@@ -95,3 +98,5 @@ spec:
       annotations:
         reloader.stakater.com/auto: "true"
       kind: Deployment
+    tautulliCompat:
+      enabled: true
