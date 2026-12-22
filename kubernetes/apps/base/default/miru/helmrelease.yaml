@@ -29,8 +29,12 @@ spec:
     extraEnv:
       - name: TZ
         value: America/Toronto
+      - name: ENABLE_SEERR_INTEGRATION
+        value: "true"
       - name: ENABLE_TAUTULLI_COMPAT_API
         value: "true"
+      - name: GUARDRAIL_4K_TRANSCODE_MODE
+        value: enforce
     httpRoute:
       enabled: true
       hostnames:
