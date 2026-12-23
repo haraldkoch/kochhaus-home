@@ -49,7 +49,7 @@ spec:
     persistence:
       talosctl:
         type: image
-        image: ghcr.io/siderolabs/talosctl:v1.14.9
+        image: ghcr.io/siderolabs/talosctl:v1.15.0
       talosconfig:
         type: secret
         name: etcd-defrag-talosconfig
