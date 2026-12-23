@@ -58,10 +58,6 @@ spec:
         - ports:
             - port: "8081"
               protocol: TCP
-    # Replies from the API server via the kubernetes Service VIP when it runs on the
-    # same node (see components/anubis/ciliumnetworkpolicy.yaml)
-    - fromEntities:
-        - kube-apiserver
   egress:
     # Manages RenovateJob CRs and the job pods; nothing else (DNS via allow-dns-egress)
     - toEntities:

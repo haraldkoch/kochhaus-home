@@ -91,11 +91,6 @@ spec:
             toPorts:
               - ports:
                   - {port: "8080", protocol: TCP}
-          # Replies from a same-node mongodb arrive with the Service VIP, miss
-          # conntrack and are checked as new ingress
-          # (see components/anubis/ciliumnetworkpolicy.yaml)
-          - fromControllers:
-              - mongodb
         egress:
           - toControllers:
               - mongodb

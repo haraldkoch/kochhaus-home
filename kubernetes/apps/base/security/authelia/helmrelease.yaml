@@ -111,19 +111,6 @@ spec:
             toPorts:
               - ports:
                   - {port: "8080", protocol: TCP}
-          # Replies from same-node lldap, dragonfly and postgres arrive with the Service
-          # VIP, miss conntrack and are checked as new ingress
-          # (see components/anubis/ciliumnetworkpolicy.yaml)
-          - fromEndpoints:
-              - matchLabels:
-                  app.kubernetes.io/instance: lldap
-                  app.kubernetes.io/name: lldap
-              - matchLabels:
-                  app: authelia-dragonfly-db
-                  app.kubernetes.io/name: dragonfly
-              - matchLabels:
-                  k8s:io.kubernetes.pod.namespace: dbms
-                  cnpg.io/cluster: kochhaus
         egress:
           # Authentication backend
           - toEndpoints:

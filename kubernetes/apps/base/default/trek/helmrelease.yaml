@@ -82,14 +82,13 @@ spec:
         type: cilium
         controller: trek
         ingress:
-          # Public web UI on :3000, plus replies to the OIDC calls below: with socket
-          # LB limited to the host namespace, a same-node gateway pod's SYN-ACK carries
-          # the LB VIP, misses conntrack and is checked as new ingress on trek's
-          # ephemeral port (see components/anubis/ciliumnetworkpolicy.yaml). So no port.
           - fromEndpoints:
               - matchLabels:
                   k8s:io.kubernetes.pod.namespace: network
                   gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            toPorts:
+              - ports:
+                  - {port: "3000", protocol: TCP}
         egress:
           # OIDC (auth.${CLUSTER_DOMAIN} -> envoy-external LB -> gateway pod :10443)
           - toEndpoints:

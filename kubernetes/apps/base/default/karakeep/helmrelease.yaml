@@ -164,12 +164,6 @@ spec:
             toPorts:
               - ports:
                   - {port: "3000", protocol: TCP}
-          # Replies from same-node chrome/meilisearch (meilisearch is pinned to this
-          # node) arrive with the Service VIP, miss conntrack and are checked as new
-          # ingress (see components/anubis/ciliumnetworkpolicy.yaml)
-          - fromControllers:
-              - chrome
-              - meilisearch
         egress:
           - toControllers:
               - chrome
