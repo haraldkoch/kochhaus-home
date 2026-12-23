@@ -208,6 +208,10 @@ services:
         logo: https://www.mend.io/wp-content/uploads/2024/07/Mend-io-logo-color-32px-2.svg
         url: http://renovate.${CLUSTER_DOMAIN}/
         subtitle: Manage package versions
+      - name: Blocky
+        icon: fas fa-ban
+        url: https://blocky.${CLUSTER_DOMAIN}
+        subtitle: DNS filtering dashboard
 
   - name: Observability
     icon: fas fa-robot

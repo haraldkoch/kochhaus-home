@@ -10,7 +10,7 @@ spec:
   postBuild:
     substitute:
       # FIXME
-      APP: blocky1
+      APP: blocky
   prune: true
   sourceRef:
     kind: GitRepository
