@@ -15,6 +15,7 @@ spec:
   path: ./kubernetes/apps/base/default/picoshare
   postBuild:
     substitute:
+      ANUBIS_REDIRECT_DOMAINS: share.${CLUSTER_DOMAIN}
       ANUBIS_TARGET: http://picoshare.default.svc.cluster.local:4001
       APP: picoshare
       GATUS_SUBDOMAIN: share
