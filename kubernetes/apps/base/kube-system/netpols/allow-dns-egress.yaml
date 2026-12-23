@@ -20,3 +20,15 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
+    # musl resolvers (Alpine) query every nameserver at once and close the socket after
+    # the first good answer, so later answers trigger an ICMP port unreachable
+    - toEndpoints:
+        - matchLabels:
+            k8s-app: kube-dns
+            k8s:io.kubernetes.pod.namespace: kube-system
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4
+            - type: DestinationUnreachable
+              family: IPv6
