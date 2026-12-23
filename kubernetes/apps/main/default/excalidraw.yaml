@@ -5,10 +5,13 @@ kind: Kustomization
 metadata:
   name: excalidraw
 spec:
+  components:
+    - ../../../../components/anubis
   interval: 1h
   path: ./kubernetes/apps/base/default/excalidraw
   postBuild:
     substitute:
+      ANUBIS_TARGET: http://excalidraw.default.svc.cluster.local:80
       APP: excalidraw
       GATUS_SUBDOMAIN: draw
   prune: true
