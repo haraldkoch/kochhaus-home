@@ -51,6 +51,8 @@ spec:
               OG_EXPIRY_TIME: "24h"
               OG_PASSTHROUGH: "true"
               POLICY_FNAME: "/etc/anubis/policy.yaml"
+              # Hostnames allowed as redirect targets after a challenge; empty allows any
+              REDIRECT_DOMAINS: "${ANUBIS_REDIRECT_DOMAINS}"
               SERVE_ROBOTS_TXT: "true"
               TARGET: "${ANUBIS_TARGET}"
             probes:

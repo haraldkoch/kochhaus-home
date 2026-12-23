@@ -11,6 +11,7 @@ spec:
   path: ./kubernetes/apps/base/default/excalidraw
   postBuild:
     substitute:
+      ANUBIS_REDIRECT_DOMAINS: draw.${CLUSTER_DOMAIN}
       ANUBIS_TARGET: http://excalidraw.default.svc.cluster.local:80
       APP: excalidraw
       GATUS_SUBDOMAIN: draw

@@ -16,6 +16,7 @@ spec:
   path: ./kubernetes/apps/base/default/calibre-web
   postBuild:
     substitute:
+      ANUBIS_REDIRECT_DOMAINS: ebooks.${CLUSTER_DOMAIN}
       ANUBIS_TARGET: http://calibre-web.default.svc.cluster.local:8083
       APP: calibre-web
       GATUS_SUBDOMAIN: ebooks
