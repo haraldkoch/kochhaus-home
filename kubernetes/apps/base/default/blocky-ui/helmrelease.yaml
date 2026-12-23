@@ -14,7 +14,7 @@ spec:
   interval: 1h
   values:
     controllers:
-      castor:
+      blocky-ui:
         strategy: RollingUpdate
         containers:
           app:
@@ -27,38 +27,7 @@ spec:
               #   secretKeyRef:
               #     name: blocky-db-app
               #     key: uri
-              BLOCKY_API_URL: http://blocky1.${PRIVATE_STATIC_DOMAIN}:4000
-            probes:
-              liveness:
-                enabled: true
-                type: HTTP
-              readiness:
-                enabled: true
-                type: HTTP
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities: {drop: ["ALL"]}
-            resources:
-              requests:
-                cpu: 10m
-                memory: 50Mi
-              limits:
-                memory: 512Mi
-      pollux:
-        strategy: RollingUpdate
-        containers:
-          app:
-            image:
-              repository: ghcr.io/gabeduartem/blocky-ui
-              tag: 2.4.0@sha256:8d8a2f944d6fef27bf9accc2b5565df6bd5fc470ea3d3a2117c3e86433ba9596
-            env:
-              # QUERY_LOG_TYPE: postgresql
-              # QUERY_LOG_TARGET:
-              #   secretKeyRef:
-              #     name: blocky-db-app
-              #     key: uri
-              BLOCKY_API_URL: http://blocky2.${PRIVATE_STATIC_DOMAIN}:4000
+              BLOCKY_UI_CONFIG: /config/blocky-ui.yml
             probes:
               liveness:
                 enabled: true
@@ -82,35 +51,38 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         seccompProfile: {type: RuntimeDefault}
+    configMaps:
+      blocky-ui:
+        data:
+          blocky-ui.yml: |-
+            servers:
+              castor:
+                name: castor
+                url: http://blocky1.${PRIVATE_STATIC_DOMAIN}:4000
+              pollux:
+                name: pollux
+                url: http://blocky2.${PRIVATE_STATIC_DOMAIN}:4000
     service:
-      castor:
-        controller: castor
+      app:
         ports:
           http:
             port: &port 3000
-      pollux:
-        controller: pollux
-        ports:
-          http:
-            port: *port
     route:
-      castor:
+      app:
         hostnames:
-          - blocky1.${CLUSTER_DOMAIN}
+          - blocky.${CLUSTER_DOMAIN}
         parentRefs:
           - name: envoy-internal
             namespace: network
         rules:
           - backendRefs:
-              - identifier: castor
+              - identifier: app
                 port: *port
-      pollux:
-        hostnames:
-          - blocky2.${CLUSTER_DOMAIN}
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
-        rules:
-          - backendRefs:
-              - identifier: pollux
-                port: *port
+    persistence:
+      config:
+        type: configMap
+        identifier: blocky-ui
+        globalMounts:
+          - path: /config/blocky-ui.yml
+            subPath: blocky-ui.yml
+            readOnly: true
