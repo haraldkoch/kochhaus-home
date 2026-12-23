@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/gabeduartem/blocky-ui
-              tag: 2.3.0@sha256:a1261be9fb0836c361df7279037c740c9bff5143f086cf64989b357d50242553
+              tag: 2.4.0@sha256:8d8a2f944d6fef27bf9accc2b5565df6bd5fc470ea3d3a2117c3e86433ba9596
             env:
               # QUERY_LOG_TYPE: postgresql
               # QUERY_LOG_TARGET:
@@ -51,7 +51,7 @@ spec:
           app:
             image:
               repository: ghcr.io/gabeduartem/blocky-ui
-              tag: 2.3.0@sha256:a1261be9fb0836c361df7279037c740c9bff5143f086cf64989b357d50242553
+              tag: 2.4.0@sha256:8d8a2f944d6fef27bf9accc2b5565df6bd5fc470ea3d3a2117c3e86433ba9596
             env:
               # QUERY_LOG_TYPE: postgresql
               # QUERY_LOG_TARGET:
