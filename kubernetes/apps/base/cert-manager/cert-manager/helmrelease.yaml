@@ -47,7 +47,7 @@ spec:
           cpu: 15m
           memory: 32M
         limits:
-          memory: 32M
+          memory: 64M
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
