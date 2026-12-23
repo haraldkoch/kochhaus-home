@@ -26,6 +26,9 @@ spec:
         radarr:
           apprise:
             url: pover://{{ env "PUSHOVER_USER_KEY" }}@{{ env "RADARR_PUSHOVER_TOKEN" }}
+        seerr:
+          apprise:
+            url: pover://{{ env "PUSHOVER_USER_KEY" }}@{{ env "SEERR_PUSHOVER_TOKEN" }}
         sonarr:
           apprise:
             url: pover://{{ env "PUSHOVER_USER_KEY" }}@{{ env "SONARR_PUSHOVER_TOKEN" }}
@@ -54,6 +57,30 @@ spec:
             url: "{{ .payload.applicationUrl }}/activity/queue"
             url_title: View Queue
           whenExpr: payload.eventType == "ManualInteractionRequired"
+        # All events; choose which are sent in Seerr's webhook settings (default JSON payload)
+        seerr:
+          target: seerr
+          title: '{{ .payload.event | default "Seerr" }}'
+          message: |-
+            {{ .payload.subject }}
+            {{- with .payload.message }}
+            {{ . | ellipsis 300 }}
+            {{- end }}
+            {{- with .payload.request }}
+
+            Requested by: {{ .requestedBy_username }}
+            {{- end }}
+            {{- with .payload.issue }}
+
+            Reported by: {{ .reportedBy_username }}
+            {{- end }}
+            {{- with .payload.comment }}
+            {{ .commentedBy_username }}: {{ .comment_message | ellipsis 300 }}
+            {{- end }}
+          params:
+            priority: '{{ if eq .payload.notification_type "MEDIA_FAILED" }}high{{ else if has .payload.notification_type (list "MEDIA_PENDING" "ISSUE_CREATED" "ISSUE_REOPENED") }}normal{{ else }}low{{ end }}'
+            url: 'https://requests.${CLUSTER_DOMAIN}{{ if .payload.issue }}/issues/{{ .payload.issue.issue_id }}{{ else if .payload.media }}/{{ .payload.media.media_type }}/{{ .payload.media.tmdbId }}{{ end }}'
+            url_title: Open Seerr
         sonarr-download:
           target: sonarr
           title: "Episode {{ if .payload.isUpgrade }}Upgraded{{ else }}Added{{ end }}"
