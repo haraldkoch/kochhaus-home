@@ -1,0 +1,123 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: open-webui
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+  interval: 1h
+  values:
+    defaultPodOptions:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        # The image makes /app writable by group 0 for arbitrary UIDs
+        supplementalGroups:
+          - 0
+    controllers:
+      open-webui:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          open-webui:
+            image:
+              repository: ghcr.io/open-webui/open-webui
+              tag: v0.14.3-slim@sha256:89dc128359c27d7380dc6096b03a53d3a5e9740289e859086b25acd1a3762b47
+            env:
+              # Listed models are open to every approved user
+              BYPASS_MODEL_ACCESS_CONTROL: "true"
+              CORS_ALLOW_ORIGIN: &url https://chat.${CLUSTER_DOMAIN}
+              DATA_DIR: &data /data
+              DEFAULT_MODELS: lfm2-5-8b-a1b
+              # The first login becomes admin and approves everyone else
+              DEFAULT_USER_ROLE: pending
+              ENABLE_AUTOCOMPLETE_GENERATION: "false" # extra request to a CPU-only model
+              ENABLE_COMMUNITY_SHARING: "false"
+              ENABLE_FOLLOW_UP_GENERATION: "false" # extra request to a CPU-only model
+              ENABLE_LOGIN_FORM: "false"
+              ENABLE_OAUTH_SIGNUP: "true"
+              ENABLE_OLLAMA_API: "false"
+              # Accounts come from Authelia only
+              ENABLE_PASSWORD_AUTH: "false"
+              # Git is the source of truth; admin UI setting changes don't survive a restart
+              ENABLE_PERSISTENT_CONFIG: "false"
+              ENABLE_SIGNUP: "false"
+              ENABLE_TAGS_GENERATION: "false" # extra request to a CPU-only model
+              ENABLE_TITLE_GENERATION: "false" # extra request to a CPU-only model
+              ENABLE_VERSION_UPDATE_CHECK: "false"
+              OAUTH_CODE_CHALLENGE_METHOD: S256
+              OAUTH_PROVIDER_NAME: Authelia
+              OAUTH_SCOPES: openid email profile
+              OAUTH_TOKEN_ENDPOINT_AUTH_METHOD: client_secret_basic
+              OPENAI_API_BASE_URLS: http://lfm2-5-8b-a1b.llm.svc.cluster.local:8080/v1;http://lfm2-5-1-2b.llm.svc.cluster.local:8080/v1
+              OPENAI_API_KEYS: none;none
+              OPENID_PROVIDER_URL: https://auth.${CLUSTER_DOMAIN}/.well-known/openid-configuration
+              OPENID_REDIRECT_URI: https://chat.${CLUSTER_DOMAIN}/oauth/oidc/callback
+              PORT: &port 8080
+              TZ: America/Toronto
+              WEBUI_URL: *url
+            envFrom:
+              - secretRef:
+                  name: open-webui-secret
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 60
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 5
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities: {drop: ["ALL"]}
+    persistence:
+      data:
+        existingClaim: ${APP}
+        globalMounts:
+          - path: *data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    route:
+      open-webui:
+        hostnames:
+          - chat.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: open-webui
+                port: *port
+    service:
+      open-webui:
+        controller: open-webui
+        ports:
+          http:
+            port: *port
