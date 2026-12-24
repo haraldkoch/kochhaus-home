@@ -1,0 +1,37 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: lfm2-5-8b-a1b
+spec:
+  format: gguf
+  hardware:
+    accelerator: cpu
+  quantization: Q4_K_M
+  sha256: 4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0
+  source: https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-GGUF/resolve/49c14831707011e64d70b2ebd8462ba08d608434/LFM2.5-8B-A1B-Q4_K_M.gguf
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: lfm2-5-8b-a1b
+spec:
+  contextSize: 8192
+  extraArgs:
+    # Read the weights into RAM. With mmap, idle weights are evicted and the
+    # next request has to reload them from NFS.
+    - --load-mode
+    - none
+  jinja: true
+  modelRef: lfm2-5-8b-a1b
+  # The only worker with room for the 6Gi request
+  nodeSelector:
+    kubernetes.io/hostname: k3s2
+  # One slot: a second request queues instead of splitting four slow cores.
+  parallelSlots: 1
+  # llmkube's default class (10000) outranks ordinary apps and can evict them.
+  priorityClassName: gpu-preemptible
+  replicas: 1
+  resources:
+    cpu: "1"
+    memory: 6Gi

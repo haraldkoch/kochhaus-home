@@ -12,3 +12,4 @@ replacements:
 
 resources:
   - ./llmkube.yaml
+  - ./open-webui.yaml
