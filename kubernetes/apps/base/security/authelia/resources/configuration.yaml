@@ -105,7 +105,7 @@ identity_providers:
   oidc:
     # Signing key; key_id defaults to the thumbprint-derived ID clients already cache
     jwks:
-      - key: {? {env "OIDC_JWKS_RS256_KEY" | mindent 10 "|" | msquote: ''} : ''}
+      - key: {{ env "OIDC_JWKS_RS256_KEY" | mindent 10 "|" | msquote }}
     cors:
       endpoints:
         - "authorization"

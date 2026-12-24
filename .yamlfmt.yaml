@@ -2,6 +2,8 @@
 doublestar: true
 exclude:
   - "**/*.sops.yaml"
+  # Contains Go templates that yamlfmt rewrites into invalid config
+  - "**/authelia/resources/configuration.yaml"
 formatter:
   type: basic
   disable_alias_key_correction: true
