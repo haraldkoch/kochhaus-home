@@ -37,6 +37,9 @@ spec:
               BYPASS_MODEL_ACCESS_CONTROL: "true"
               CORS_ALLOW_ORIGIN: &url https://chat.${CLUSTER_DOMAIN}
               DATA_DIR: &data /data
+              # The built-in tools add over 10,000 tokens to every message, which is
+              # more than the models' 8K context
+              DEFAULT_MODEL_METADATA: '{"capabilities":{"builtin_tools":false}}'
               DEFAULT_MODELS: lfm2-5-8b-a1b
               # The first login becomes admin and approves everyone else
               DEFAULT_USER_ROLE: pending
