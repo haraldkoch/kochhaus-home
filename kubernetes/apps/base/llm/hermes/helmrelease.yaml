@@ -1,0 +1,112 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/refs/heads/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hermes
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+  interval: 1h
+  values:
+    defaultPodOptions:
+      # The agent runs its own shell commands: give it no Kubernetes API access
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 10000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+    controllers:
+      hermes:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+        containers:
+          hermes:
+            image:
+              repository: docker.io/nousresearch/hermes-agent
+              tag: v1.1.0@sha256:33935c28e77a282086c6e976adb9887221b846fa7f8ef775a93b8b5d47f0c84e
+            args:
+              - "gateway"
+              - "run"
+            env:
+              TZ: America/Toronto
+            envFrom:
+              - secretRef:
+                  name: hermes-secret
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 6
+                  httpGet:
+                    path: /api/health
+                    port: &port 9120
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  # The first start seeds the volume and takes over a minute
+                  failureThreshold: 60
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                memory: 4Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              # s6 starts as root to prepare the volume, then runs Hermes as UID 10000
+              capabilities:
+                add:
+                  - "CHOWN"
+                  - "DAC_OVERRIDE"
+                  - "FOWNER"
+                  - "KILL"
+                  - "SETGID"
+                  - "SETUID"
+                drop:
+                  - "ALL"
+    persistence:
+      config:
+        type: configMap
+        name: hermes
+        globalMounts:
+          - path: /etc/hermes/config.yaml
+            readOnly: true
+            subPath: config.yaml
+      data:
+        existingClaim: ${APP}
+        globalMounts:
+          - path: /opt/data
+    route:
+      hermes:
+        hostnames:
+          - hermes.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: hermes
+                port: *port
+    service:
+      hermes:
+        controller: hermes
+        ports:
+          http:
+            port: *port
