@@ -68,6 +68,9 @@ spec:
           storageClass: ${STORAGECLASS}
           size: 10Gi
       imageChartStorage:
+        # Serve blobs through Harbor. containerd refuses to follow a redirect
+        # from https to the plain-http S3 endpoint.
+        disableredirect: true
         type: s3
         s3:
           bucket: harbor
