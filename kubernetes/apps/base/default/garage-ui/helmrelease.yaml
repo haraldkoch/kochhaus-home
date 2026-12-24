@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: mirror.gcr.io/noooste/garage-ui
-              tag: v0.15.0@sha256:da606f64b19dd298f89dc72b6e1018f82d7165f1744c86d9a5c75ba54c971634
+              tag: v0.15.1@sha256:83ad2c70ecd62a70e475496accce2899e2fd0dca6ab5ff9460024f64a1dcdabd
             env:
               GARAGE_UI_GARAGE_ENDPOINT: http://mnemosyne.home.arpa:3900
               GARAGE_UI_GARAGE_ADMIN_ENDPOINT: http://mnemosyne.home.arpa:3903
