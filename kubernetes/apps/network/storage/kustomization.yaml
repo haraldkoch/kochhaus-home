@@ -16,4 +16,3 @@ resources:
   - ./longhorn/ks.yaml
   - ./openebs.yaml
   - ./snapshot-controller.yaml
-  - ./volsync.yaml
