@@ -5,6 +5,10 @@ kind: Restore
 metadata:
   name: ${APP}
 spec:
+  mover:
+    securityContext:
+      runAsGroup: ${KOPIUR_PGID:=100}
+      runAsUser: ${KOPIUR_PUID:=1000}
   policy:
     onMissingSnapshot: Continue
   source:
