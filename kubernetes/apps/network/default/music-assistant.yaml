@@ -5,8 +5,18 @@ kind: Kustomization
 metadata:
   name: music-assistant
 spec:
+  components:
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: longhorn
+      namespace: storage
   interval: 1h
   path: ./kubernetes/apps/base/default/music-assistant
+  postBuild:
+    substitute:
+      APP: music-assistant
+      KOPIUR_PUID: "1000"
+      KOPIUR_PGID: "1000"
   prune: true
   sourceRef:
     kind: GitRepository
