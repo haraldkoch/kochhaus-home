@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 10.20.12
+        tag: 10.20.14
       url: oci://ghcr.io/argoproj/argo-helm/argo-cd
   interval: 1h
   valuesFrom:
