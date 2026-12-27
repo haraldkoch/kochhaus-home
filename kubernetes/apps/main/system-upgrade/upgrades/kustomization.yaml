@@ -6,3 +6,4 @@ resources:
   - ./kubernetesupgrade.yaml
   - ./talosupgrade.yaml
   - ./prometheusrule.yaml
+  - ./rbac-ceph.yaml

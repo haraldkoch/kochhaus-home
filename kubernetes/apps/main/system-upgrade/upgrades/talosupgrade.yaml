@@ -23,3 +23,36 @@ spec:
       kind: Cluster
       expr: |-
         status.conditions.filter(c, c.type == "Ready").all(c, c.status == "True")
+  #
+  # Set/clear Ceph "noout" so that brief reboots do not trigger rebalancing
+  hooks:
+    pre:
+      - name: ceph-set-noout
+        image: registry.k8s.io/kubectl:v1.38.0
+        args:
+          - "-n"
+          - "rook-ceph"
+          - "exec"
+          - "deploy/rook-ceph-tools"
+          - "--"
+          - "ceph"
+          - "osd"
+          - "set"
+          - "noout"
+        serviceAccountName: tuppr-ceph-hooks
+        backoffLimit: 4 # the toolbox pod may be restarting
+    post:
+      - name: ceph-unset-noout
+        image: registry.k8s.io/kubectl:v1.38.0
+        args:
+          - "-n"
+          - "rook-ceph"
+          - "exec"
+          - "deploy/rook-ceph-tools"
+          - "--"
+          - "ceph"
+          - "osd"
+          - "unset"
+          - "noout"
+        serviceAccountName: tuppr-ceph-hooks
+        backoffLimit: 4 # the toolbox pod may be restarting
