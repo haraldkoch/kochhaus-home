@@ -7,5 +7,4 @@ resources:
   - ./httproute.yaml
   - ./networkpolicy.yaml
   - ./secret.sops.yaml
-  - ./storageclass-volsync.yaml
   - ./volumesnapshotclass.yaml
