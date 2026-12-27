@@ -45,6 +45,7 @@
       description: "Separate PRs for Base",
       matchFileNames: [
         "**/kubernetes/apps/base/**",
+        "**/kubernetes/components/**"
       ],
       additionalBranchPrefix: "base-",
       commitMessageSuffix: " [base]"
