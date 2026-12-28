@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 1.25.0
+        tag: 1.25.1
       url: oci://ghcr.io/skyhook-io/charts/radar
   interval: 1h
   values:
