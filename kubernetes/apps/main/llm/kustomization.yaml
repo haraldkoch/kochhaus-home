@@ -11,5 +11,6 @@ replacements:
   - path: ../../../components/replacements/ks.yaml
 
 resources:
+  - ./hermes.yaml
   - ./llmkube.yaml
   - ./open-webui.yaml
