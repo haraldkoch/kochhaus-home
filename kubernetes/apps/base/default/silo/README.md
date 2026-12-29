@@ -34,11 +34,37 @@ on the 404. The route's `gatus.home-operations.com/endpoint` annotation sets
 
 The metrics port (9091) has no route.
 
+### Direct connections
+
+Native Silo clients can stream straight from the server over QUIC (UDP 8094)
+instead of through Cloudflare. Sign-in and signaling still use
+`silo.${CLUSTER_DOMAIN}`. There is no relay: if UDP does not get through, clients
+fall back to Cloudflare unless their policy is direct-only.
+
+The path is WAN UDP 8094 -> router port-forward -> `silo-direct` LoadBalancer
+(`SVC_SILO_DIRECT`) -> silo pod. Two parts live outside this repo:
+
+- **Router:** forward WAN UDP 8094 to `SVC_SILO_DIRECT` port 8094. Silo advertises
+  the port it binds, so keep the number the same everywhere.
+- **Silo admin settings, network, direct connections:** add `<WAN name or IP>:8094`
+  as an announced endpoint. The name must resolve to the WAN address, not to a
+  Cloudflare-proxied record. Outbound NAT rewrites the pod's source port, so the
+  port STUN discovers is not the forwarded one.
+
+The Service uses `externalTrafficPolicy: Local`, so only the node running silo
+(`k3sv`) advertises the address. The router must have `k3sv` configured as a BGP
+neighbor, or the address is unreachable.
+
+Direct connections reach the native router without passing through the gateway,
+so the `/api/internal` block above does not apply to them. Only enrolled devices
+can connect, and those endpoints still authenticate their callers.
+
 ## Ports
 
 | Port | Pod | Purpose |
 | --- | --- | --- |
 | 8080 | silo | Web UI, native API, transcode node API |
+| 8094/udp | silo | Direct connections (QUIC) |
 | 8096 | silo | Jellyfin-compatible API |
 | 9091 | silo | Prometheus metrics |
 | 8080 | transcode | Node API (called by the core) and metrics |
@@ -51,6 +77,7 @@ The metrics port (9091) has no route.
 | --- | --- | --- |
 | transcode | 8080 | Node registration, config polling, reports and logs |
 | `network` / `envoy-external` | 8080 | Public web UI and API |
+| `internet` CIDR group | 8094/udp | Direct connections |
 | `network` / `envoy-internal` | 8096 | LAN Jellyfin clients |
 | `observability` / prometheus | 9091 | Metrics scrape |
 | `downloads` / sonarr, radarr, bazarr | 8080 | Webhooks, item and library refresh |
@@ -66,9 +93,10 @@ The metrics port (9091) has no route.
 | `default` / `silo-dragonfly-db` | 6379 | Cache and pub/sub |
 | `downloads` / seerr | 80 | Seerr requests plugin |
 | `internet` CIDR group | 443 | Metadata providers (TMDB, TheTVDB, theintrodb), plugin catalog (`raw.githubusercontent.com`), npm registry |
+| `internet` CIDR group | 3478/udp, 19302/udp | STUN for direct connections (Cloudflare, Google defaults) |
 | kube-dns | 53 | From the cluster-wide `allow-dns-egress` policy |
 
-Port 443 egress uses the `internet` `CiliumCIDRGroup` (public IPv4 space only,
+Internet egress uses the `internet` `CiliumCIDRGroup` (public IPv4 space only,
 defined in `kubernetes/apps/base/kube-system/netpols/`), so a compromised silo
 cannot reach anything on the LAN.
 
@@ -104,6 +132,9 @@ Both pods should show `true`.
 - **No ingress rules for reply traffic.** Cilium tracks connections, so replies
   to an allowed egress connection (from postgres or dragonfly, for example) are
   allowed automatically.
+- **Drops of outbound UDP to client addresses.** Silo probes the addresses its
+  enrolled devices report. Only replies to clients that connected in on 8094 are
+  allowed out, which is enough with the port forwarded.
 - **Seerr is port 80, not 5055.** The `seerr` pod listens on 80, and Cilium
   matches the pod port after Service translation. Configure the Seerr plugin
   with `http://seerr.downloads.svc.cluster.local`, not the public

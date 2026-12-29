@@ -74,6 +74,9 @@ spec:
               # Jellyfin/Emby compatibility listener
               JF_PORT: &jfPort 8096
               SILO_METRICS_LISTEN: :9091
+              # Direct connections (QUIC). Silo advertises the port it binds, so the
+              # pod, Service and router port-forward must all use the same number
+              SILO_NET_DIRECT_UDP_PORT: &directPort 8094
               # Plugins stored in postgres
               SILO_PLUGIN_CACHE_DIR: /tmp/silo-plugins
               SILO_TRUSTED_PROXIES: 10.42.0.0/16
@@ -174,7 +177,19 @@ spec:
             port: *jfPort
           metrics:
             port: 9091
-            # Headless for the stable per-pod NODE_URLs
+      # Direct playback connections, bypassing Cloudflare
+      direct:
+        controller: silo
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: ${SVC_SILO_DIRECT}
+        # Only the node running silo (k3sv) advertises the IP, so it must peer over BGP
+        externalTrafficPolicy: Local
+        ports:
+          direct:
+            port: *directPort
+            protocol: UDP
+      # Headless for the stable per-pod NODE_URLs
       transcode:
         controller: transcode
         clusterIP: None
@@ -264,6 +279,12 @@ spec:
             toPorts:
               - ports:
                   - {port: "8080", protocol: TCP}
+          # Direct connections from the internet
+          - fromCIDRSet:
+              - cidrGroupRef: internet
+            toPorts:
+              - ports:
+                  - {port: "8094", protocol: UDP}
           # LAN-only Jellyfin-compatible API
           - fromEndpoints:
               - matchLabels:
@@ -357,6 +378,13 @@ spec:
             toPorts:
               - ports:
                   - {port: "443", protocol: TCP}
+          # STUN for direct connections (Cloudflare, Google)
+          - toCIDRSet:
+              - cidrGroupRef: internet
+            toPorts:
+              - ports:
+                  - {port: "3478", protocol: UDP}
+                  - {port: "19302", protocol: UDP}
       transcode:
         type: cilium
         controller: transcode
