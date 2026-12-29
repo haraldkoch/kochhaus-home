@@ -14,6 +14,7 @@ spec:
   postBuild:
     substitute:
       APP: silo
+      SVC_SILO_DIRECT: 192.168.21.104
       VOLSYNC_CAPACITY: 20Gi
       VOLSYNC_GID: "1000"
       VOLSYNC_UID: "1000"
