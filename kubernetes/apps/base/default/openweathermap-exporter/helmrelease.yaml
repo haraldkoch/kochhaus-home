@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/haraldkoch/openweathermap-exporter
-              tag: 0.6.3@sha256:07ef8a6049e6b14e6ed9c260c81201b23393cd40b1617f17f30e3aae532dbe6d
+              tag: 0.6.5@sha256:b52a3ba4b6b4bf7ce214ed9a7a74d8295104d35329cf7a9f1f99ab05def723a4
             env:
               TZ: America/Toronto
               SERVER_PORT: "2112"
