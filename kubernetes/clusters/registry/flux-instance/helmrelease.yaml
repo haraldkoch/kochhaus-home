@@ -10,7 +10,7 @@ spec:
     kind: OCIRepository
     spec:
       ref:
-        tag: 0.65.0
+        tag: 0.66.0
       url: oci://ghcr.io/controlplaneio-fluxcd/charts/flux-instance
   dependsOn:
     - name: flux-operator
@@ -28,7 +28,7 @@ spec:
         - helm-controller
         - notification-controller
       distribution:
-        artifact: oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests:v0.65.0
+        artifact: oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests:v0.66.0
       sync:
         kind: GitRepository
         name: flux-system
