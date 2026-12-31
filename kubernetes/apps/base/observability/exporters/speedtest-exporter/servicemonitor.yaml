@@ -19,3 +19,7 @@ spec:
       metricRelabelings:
         - action: labeldrop
           regex: (pod)
+      relabelings:
+        - action: replace
+          targetLabel: instance
+          replacement: speedtest-exporter
