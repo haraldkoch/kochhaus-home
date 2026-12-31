@@ -24,9 +24,6 @@ spec:
     - none
   jinja: true
   modelRef: lfm2-5-8b-a1b
-  # The only worker with room for the 6Gi request
-  nodeSelector:
-    kubernetes.io/hostname: k3s2
   # One slot: a second request queues instead of splitting four slow cores.
   parallelSlots: 1
   # llmkube's default class (10000) outranks ordinary apps and can evict them.
